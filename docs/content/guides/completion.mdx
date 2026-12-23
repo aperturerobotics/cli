@@ -1,36 +1,36 @@
 ---
 title: Shell completion
-description: Complete commands, flags and arguments in bash, zsh, fish and PowerShell.
+description: Complete commands, flags, and arguments in bash, zsh, fish, and PowerShell.
 ---
 
-Set `EnableBashCompletion` on the App. When the user presses Tab, a script in
-their shell runs the program with `--generate-bash-completion` as the last word,
-and the program prints the candidates. The setting covers zsh and PowerShell
-too.
+Set `EnableBashCompletion: true` on the `App` to turn on dynamic completion for
+bash, zsh, and PowerShell. When a user presses Tab, the shell script runs your
+program with `--generate-bash-completion` as the final argument, and the
+package prints matching candidates to `App.Writer`.
 
 <Example of="tasks" part="app" />
 
 <Session of="tasks" />
 
-Commands and flags complete without more code. `BashComplete` on a command
-replaces its candidates, as `done` does here with the names of tasks.
+Subcommands and flags complete automatically. Set `BashComplete` on a command
+to supply custom completions instead, as `done` does above for task names.
 
-## Install the script
+## Install the completion script
 
-The scripts are in the repository's
+The shell scripts live in the repository's
 [autocomplete](https://github.com/aperturerobotics/cli/tree/master/autocomplete)
-directory. Ship them with your program and tell users how to load the one for
-their shell.
+directory. Distribute them with your binary and document how to load the script
+for each shell.
 
 For **bash**, install the `bash-completion` package. Copy `bash_autocomplete`
-into `/etc/bash_completion.d/` under the program's name, or source it from
+into `/etc/bash_completion.d/` under your binary's name, or source it from
 `~/.bashrc`:
 
 ```sh
 PROG=tasks source path/to/bash_autocomplete
 ```
 
-For **zsh**, source its script from `~/.zshrc`:
+For **zsh**, source the zsh script from `~/.zshrc`:
 
 ```sh
 PROG=tasks
@@ -38,16 +38,17 @@ source path/to/zsh_autocomplete
 ```
 
 For **PowerShell**, rename `powershell_autocomplete.ps1` to `tasks.ps1` and run
-it from your `$profile`:
+it from `$profile`:
 
 ```powershell
 & path/to/tasks.ps1
 ```
 
-## fish
+## Completion for fish
 
-fish reads a script that describes the whole program. `App.ToFishCompletion`
-returns it, so a command can print it.
+Unlike the other three shells, fish reads a static completion file describing
+the whole program. Call `App.ToFishCompletion` to generate that script from a
+subcommand.
 
 <Example of="tasks" part="fish" />
 
@@ -55,4 +56,4 @@ returns it, so a command can print it.
 tasks fish > ~/.config/fish/completions/tasks.fish
 ```
 
-Generate the file again when the commands or flags change.
+Regenerate this file whenever your commands or flags change.

@@ -26,108 +26,125 @@ var (
 	SuggestDidYouMeanTemplate string             = suggestDidYouMeanTemplate
 )
 
-// App is a command line application: its flags, its commands and the hooks that
-// run around them. Set the fields and call Run.
+// App defines a command-line application: its flags, its subcommands and the
+// hooks around them. Set its fields and call Run or RunContext.
 type App struct {
-	// Name is the name of the program. It defaults to the base name of
-	// os.Args[0].
+	// Name is the program name shown in help and version output. It defaults
+	// to the base name of os.Args[0].
 	Name string
-	// HelpName is the full name of the program for help. It defaults to Name.
+	// HelpName is the program name printed in help text. It defaults to Name.
 	HelpName string
-	// Usage is a short description of the program.
+	// Usage is the one-line summary shown next to Name in help output. It
+	// defaults to "A new cli application".
 	Usage string
-	// UsageText is custom text for the USAGE section of help.
+	// UsageText replaces the generated USAGE section in help output.
 	UsageText string
-	// Args reports whether the program supports arguments.
+	// Args appends "[arguments...]" to the default USAGE line in help output
+	// when ArgsUsage is empty. It does not affect argument parsing.
 	Args bool
-	// ArgsUsage is a short description of the arguments of the program.
+	// ArgsUsage describes positional arguments in the USAGE line of help
+	// output.
 	ArgsUsage string
-	// Version is the version of the program. An empty version hides the
-	// version flag.
+	// Version is the program version printed by --version and in help output.
+	// Leaving it empty disables the built-in version flag.
 	Version string
-	// Description is a longer explanation of how the program works.
+	// Description is a detailed explanation of the program printed in the
+	// DESCRIPTION section of help output.
 	Description string
-	// DefaultCommand is the name of the command to run when the arguments
-	// name none.
+	// DefaultCommand is the command to run when the user does not specify a
+	// subcommand.
 	DefaultCommand string
-	// Commands are the top-level commands.
+	// Commands lists the top-level subcommands of the application.
 	Commands []*Command
-	// Flags are the flags to parse.
+	// Flags lists the global flags parsed for the application.
 	Flags []Flag
-	// EnableBashCompletion answers the completion requests that the shell
-	// scripts in the autocomplete directory make.
+	// EnableBashCompletion enables dynamic shell completion when the program
+	// is invoked with --generate-bash-completion as the final argument.
 	EnableBashCompletion bool
-	// HideHelp hides the built-in help command and help flag.
+	// HideHelp disables both the built-in help command and the --help/-h flag.
 	HideHelp bool
-	// HideHelpCommand hides the built-in help command but keeps the help
-	// flag. It is ignored when HideHelp is set.
+	// HideHelpCommand removes the built-in help command while keeping the help
+	// flag. It is ignored when HideHelp is true.
 	HideHelpCommand bool
-	// HideVersion hides the built-in version flag and the VERSION section of
-	// help.
+	// HideVersion disables the built-in --version/-v flag and omits the
+	// VERSION section from help output.
 	HideVersion bool
 	// categories contains the categorized commands and is populated on app startup
 	categories CommandCategories
 	// flagCategories contains the categorized flags and is populated on app startup
 	flagCategories FlagCategories
-	// BashComplete is called when checking for shell completions.
+	// BashComplete prints custom shell completion candidates when
+	// EnableBashCompletion is true. It defaults to DefaultAppComplete.
 	BashComplete BashCompleteFunc
 	// Before runs after every flag on the path to the selected command is
-	// parsed, and before the Before of any command. A non-nil error stops the
-	// run before any command hook or Action.
+	// parsed, and before any subcommand Before hook. Returning a non-nil error
+	// skips deeper hooks and the Action.
 	Before BeforeFunc
-	// After runs after the selected command and every command After hook
-	// finish. It runs even when the Action panics.
+	// After runs after the selected command's Action and every subcommand
+	// After hook finish. It runs even if a hook returns an error or the Action
+	// panics.
 	After AfterFunc
-	// Action is called when the arguments select no command.
+	// Action runs when no subcommand is selected. If nil, the application
+	// prints help output.
 	Action ActionFunc
-	// CommandNotFound is called when help is requested for a command that
-	// does not exist, including when an unknown command reaches the default
-	// Action.
+	// CommandNotFound runs when help is requested for an unknown command,
+	// including when an unrecognized argument reaches the default Action.
 	CommandNotFound CommandNotFoundFunc
-	// OnUsageError is called when a usage error occurs.
+	// OnUsageError handles flag parsing errors before the default usage
+	// message and help output are printed.
 	OnUsageError OnUsageErrorFunc
-	// InvalidFlagAccessHandler is called when the context is asked for a flag
-	// that is not defined.
+	// InvalidFlagAccessHandler runs when a Context getter looks up a flag name
+	// that is not defined on the command or its ancestors.
 	InvalidFlagAccessHandler InvalidFlagAccessFunc
-	// Compiled is the compilation date. It defaults to the modification time
-	// of the executable.
+	// Compiled is the binary's build timestamp, available to custom help
+	// templates. It defaults to the modification time of the executable.
 	Compiled time.Time
-	// Authors are the people who contributed to the program.
+	// Authors lists the program's authors for the AUTHOR section of help
+	// output.
 	Authors []*Author
-	// Copyright is the copyright of the program, if any.
+	// Copyright is the copyright notice printed in the COPYRIGHT section of
+	// help output.
 	Copyright string
-	// Reader is the program's input. It defaults to os.Stdin.
+	// Reader is the input stream available to commands through c.App.Reader.
+	// It defaults to os.Stdin.
 	Reader io.Reader
-	// Writer is where help and other output is written. It defaults to
-	// os.Stdout.
+	// Writer receives help, version, completion, and usage-error output. It
+	// defaults to os.Stdout.
 	Writer io.Writer
-	// ErrWriter is where the program writes errors. It defaults to os.Stderr.
+	// ErrWriter is the error stream available to commands through
+	// c.App.ErrWriter. It defaults to os.Stderr. HandleExitCoder writes to the
+	// package-level ErrWriter variable instead.
 	ErrWriter io.Writer
-	// ExitErrHandler processes an error returned by a hook or Action before
-	// Run returns it to the caller. It defaults to HandleExitCoder.
+	// ExitErrHandler handles errors returned by OnUsageError, Before, and
+	// Action before Run returns, and receives nil after a successful Action.
+	// It defaults to HandleExitCoder.
 	ExitErrHandler ExitErrHandlerFunc
-	// Metadata holds the program's own values.
+	// Metadata stores arbitrary key-value pairs for the application. Setup
+	// initializes it to an empty map if nil.
 	Metadata map[string]any
-	// ExtraInfo returns more values for the help template to print.
+	// ExtraInfo returns key-value pairs passed as the ExtraInfo template
+	// function when rendering App help through HelpPrinterCustom.
 	ExtraInfo func() map[string]string
-	// CustomAppHelpTemplate is the text/template for the app help topic. It
-	// defaults to AppHelpTemplate.
+	// CustomAppHelpTemplate overrides AppHelpTemplate for this application.
 	CustomAppHelpTemplate string
-	// SliceFlagSeparator splits one slice flag argument into several values.
+	// SliceFlagSeparator splits each slice flag value into multiple entries.
 	// It defaults to a comma.
 	SliceFlagSeparator string
-	// DisableSliceFlagSeparator keeps each slice flag argument as one value.
+	// DisableSliceFlagSeparator stops slice flags from splitting values on
+	// SliceFlagSeparator.
 	DisableSliceFlagSeparator bool
-	// UseShortOptionHandling lets the user combine several single-character
-	// bool flags into one, as in "foobar -ov" for "foobar -o -v".
+	// UseShortOptionHandling splits combined single-letter flags such as -ov
+	// into -o -v, and propagates to subcommands. Only the last flag in a group
+	// can take a value.
 	UseShortOptionHandling bool
-	// Suggest adds the closest known name to the error for an unknown command
-	// or flag.
+	// Suggest includes the closest matching flag or command in error messages
+	// for unknown flags and commands.
 	Suggest bool
-	// AllowExtFlags also parses the global flags that libraries define through
-	// the standard flag package.
+	// AllowExtFlags imports global flags registered with the standard
+	// library's flag package, skipping flags whose names start with "test.".
 	AllowExtFlags bool
-	// SkipFlagParsing treats all flags as normal arguments.
+	// SkipFlagParsing disables command-line flag parsing on the root command
+	// and treats every argument as positional.
 	SkipFlagParsing bool
 
 	didSetup  bool

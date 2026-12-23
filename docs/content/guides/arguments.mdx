@@ -1,38 +1,44 @@
 ---
 title: Arguments
-description: Read the words on the command line that are not flags.
+description: Read positional arguments left after flag parsing.
 ---
 
-`c.Args()` returns the arguments left after parsing, and `c.NArg()` counts them.
-The package does not check how many there are, so check in the Action.
+`c.Args()` returns the positional arguments remaining after flags are parsed,
+and `c.NArg()` returns how many there are. The package accepts any number.
+If your command needs an exact count, check it in the `Action` and return an
+error.
 
 <Example of="copy" part="app" />
 
 <Session of="copy" />
 
-`ArgsUsage` is the text help prints after the command's name. It has no effect
-on parsing.
+`ArgsUsage` sets the argument placeholder printed at the end of the `USAGE`
+line in help output, after `[command options]` or `[global options]`. It only
+affects help text and does not change parsing.
 
 | Call | Result |
 | --- | --- |
-| `c.Args().First()` | The first argument, or an empty string. |
-| `c.Args().Get(1)` | The second argument, or an empty string. |
-| `c.Args().Tail()` | Every argument after the first. |
-| `c.Args().Slice()` | A copy of all of them. |
+| `c.Args().First()` | The first argument, or an empty string if none exist. |
+| `c.Args().Get(1)` | The second argument, or an empty string if out of range. |
+| `c.Args().Tail()` | A copy of every argument after the first. |
+| `c.Args().Slice()` | A copy of all positional arguments. |
 
-## Flags among the arguments
+## Flags among arguments
 
-A command without subcommands accepts flags before, between and after its
-arguments. In the first run above, `--force` comes last and still sets the flag.
+A command without subcommands accepts flags before, between, and after its
+positional arguments. In the first command above, `--force` appears at the end
+and still sets the flag.
 
-A command with subcommands stops at its first argument, because that argument
-names the subcommand. The subcommand then parses the rest of the line.
+A command with subcommands stops parsing its own flags at the first non-flag
+argument, because that argument selects the subcommand. The selected subcommand
+then parses the rest of the command line.
 
 ## Arguments that start with a dash
 
-Everything after `--` is an argument. In the second run above, `-draft.txt` is a
-file name.
+Everything after `--` is parsed as a positional argument. In the second command
+above, `-draft.txt` is treated as a file name rather than as flags.
 
-If a command passes its whole line to another program, set `SkipFlagParsing` on
-it. The command then treats every word as an argument, and its own flags are
-never set.
+If a command forwards its arguments to another program, set
+`SkipFlagParsing: true` on the command. The parser then skips command-line flag
+parsing for that command and passes every word after the command name into
+`c.Args()`.

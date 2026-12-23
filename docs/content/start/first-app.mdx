@@ -1,6 +1,6 @@
 ---
 title: Your first app
-description: Install the package, write a program with one flag, and run it.
+description: Install the package, build a program with one flag, and run it.
 ---
 
 ## Install
@@ -11,34 +11,39 @@ You need Go 1.25 or later. In your module, run:
 go get github.com/aperturerobotics/cli@master
 ```
 
-<Callout title="These pages describe master">
-  The latest release, v1.1.0, stops looking for flags at the first argument and
-  rejects a parent's flag after a subcommand. Leave out `@master` if you want
-  the release.
+<Callout title="These docs cover master">
+  The latest tagged release, v1.1.0, stops parsing flags at the first
+  positional argument and rejects parent flags typed after a subcommand. Omit
+  `@master` if you want the v1.1.0 release instead.
 </Callout>
 
 ## Write the program
 
-Put this in `main.go`. The App has a name, one flag and an Action, which is the
-function to call after parsing.
+Save the following code in `main.go`. It defines a `cli.App` with a single
+`--name` flag and an `Action` function that runs after the package parses the
+command line.
 
 <Example of="greet" />
 
-## Run it
+## Run the program
 
-Build it with `go build -o greet .` and add the directory to your `PATH`. The
-flag has three ways to get a value: the user types it, the environment sets it,
-or the default applies.
+Build the binary with `go build -o greet .` and add its directory to your
+`PATH`. The `--name` flag reads from the command line first, then from the
+`GREET_NAME` environment variable, and falls back to its default value of
+`"world"`.
 
 <Session of="greet" />
 
-The package also answers `--help`. The text comes from the fields you set.
+Every `App` also handles `--help` and `-h` using the `Name`, `Usage`, and
+`Flags` fields you defined.
 
 <Session of="greet" part="help" />
 
 ## Where to go next
 
-- [Commands](/guides/commands) splits a program into `git`-style subcommands.
-- [Flags](/guides/flags) covers defaults, required flags and checks.
-- [Typed arguments](/guides/typed-args) shows the layout to use once a command
-  has more than two or three flags.
+- [Commands](/guides/commands) explains how to organize subcommands, aliases,
+  and categories.
+- [Flags](/guides/flags) covers defaults, environment variables, files,
+  required flags, and validation.
+- [Typed arguments](/guides/typed-args) shows how to bind flags to struct
+  fields once a command grows past a few options.

@@ -85,26 +85,21 @@ type helpPrinter func(w io.Writer, templ string, data any)
 // Prints help for the App or Command with custom template function.
 type helpPrinterCustom func(w io.Writer, templ string, data any, customFunc map[string]any)
 
-// HelpPrinter is a function that writes the help output. If not set explicitly,
-// this calls HelpPrinterCustom using only the default template functions.
-//
-// If custom logic for printing help is required, this function can be
-// overridden. If the ExtraInfo field is defined on an App, this function
-// should not be modified, as HelpPrinterCustom will be used directly in order
-// to capture the extra information.
+// HelpPrinter renders a help template to an io.Writer. By default it calls
+// HelpPrinterCustom with only the built-in template functions, and Apps with
+// ExtraInfo set call HelpPrinterCustom directly.
 var HelpPrinter helpPrinter = printHelp
 
-// HelpPrinterCustom is a function that writes the help output. It is used as
-// the default implementation of HelpPrinter, and may be called directly if
-// the ExtraInfo field is set on an App.
+// HelpPrinterCustom renders a help template to an io.Writer with additional
+// template functions. Apps with ExtraInfo set call it directly.
 //
-// In the default implementation, if the customFuncs argument contains a
-// "wrapAt" key, which is a function which takes no arguments and returns
-// an int, this int value will be used to produce a "wrap" function used
-// by the default template to wrap long lines.
+// In the default implementation, if customFunc contains a "wrapAt" entry of
+// type func() int, its return value sets the line-wrapping width for the
+// template's "wrap" function.
 var HelpPrinterCustom helpPrinterCustom = printHelpCustom
 
-// VersionPrinter prints the version for the App
+// VersionPrinter prints the application version when --version or -v is
+// passed. By default it writes "NAME version VERSION" to App.Writer.
 var VersionPrinter = printVersion
 
 // ShowAppHelpAndExit - Prints the list of subcommands for the app and exits with exit code.
@@ -113,7 +108,8 @@ func ShowAppHelpAndExit(c *Context, exitCode int) {
 	os.Exit(exitCode)
 }
 
-// ShowAppHelp is an action that displays the help.
+// ShowAppHelp writes the application's help text to App.Writer using
+// CustomAppHelpTemplate or AppHelpTemplate.
 func ShowAppHelp(cCtx *Context) error {
 	tpl := cCtx.App.CustomAppHelpTemplate
 	if tpl == "" {
@@ -235,7 +231,9 @@ func ShowCommandHelpAndExit(c *Context, command string, code int) {
 	os.Exit(code)
 }
 
-// ShowCommandHelp prints help for the given command
+// ShowCommandHelp writes help text for the named command to App.Writer. If no
+// matching command exists, it calls App.CommandNotFound or returns an
+// ExitCoder with code 3.
 func ShowCommandHelp(ctx *Context, command string) error {
 	commands := ctx.App.Commands
 	if ctx.Command.Subcommands != nil {
@@ -284,7 +282,8 @@ func ShowSubcommandHelpAndExit(c *Context, exitCode int) {
 	os.Exit(exitCode)
 }
 
-// ShowSubcommandHelp prints help for the given subcommand
+// ShowSubcommandHelp writes help text for the current command to App.Writer
+// using CustomHelpTemplate or SubcommandHelpTemplate.
 func ShowSubcommandHelp(cCtx *Context) error {
 	if cCtx == nil {
 		return nil
@@ -298,7 +297,7 @@ func ShowSubcommandHelp(cCtx *Context) error {
 	return nil
 }
 
-// ShowVersion prints the version number of the App
+// ShowVersion calls VersionPrinter to print the application's version.
 func ShowVersion(cCtx *Context) {
 	VersionPrinter(cCtx)
 }

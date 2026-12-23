@@ -1,15 +1,16 @@
 ---
 title: Overview
-description: A Go package for command line programs. Flags work wherever the user types them.
+description: Build command-line programs in Go with subcommands, generated help, and flags that work after arguments or subcommands.
 full: true
 ---
 
 <Hero />
 
-## A program and its commands
+## A complete example
 
-This App keeps notes. It has one flag of its own and an `add` command with
-another. The session shows two ways to type the same thing.
+The `notes` program below defines a `--book` flag on the `App` and an `add`
+subcommand with its own `--tag` flag. Both command lines in the session set the
+same flags, even when `--book` comes after the subcommand and its argument.
 
 <Pair>
 
@@ -27,39 +28,42 @@ another. The session shows two ways to type the same thing.
 
 <Topics>
 
-<Topic icon="commands" title="Builds the command tree" subtitle="Subcommands, aliases and categories">
+<Topic icon="commands" title="Nested subcommands" subtitle="Commands, aliases, and help categories">
 
-A Command holds more Commands, to any depth. Each has its own flags, help and
-hooks. See [Commands](/guides/commands).
-
-</Topic>
-
-<Topic icon="flags" title="Finds a value for every flag" subtitle="Command line, environment, file, then default">
-
-A flag can name environment variables and a file to fall back to, and it can
-reject a value before your code runs. See [Flags](/guides/flags).
+A `Command` can contain subcommands nested to any depth, each with its own
+flags, help output, and hooks. See [Commands](/guides/commands).
 
 </Topic>
 
-<Topic icon="typed" title="Fills in a struct" subtitle="Flags bound to typed fields">
+<Topic icon="flags" title="Multiple flag sources" subtitle="Command line, environment variables, files, and defaults">
 
-Bind each flag to a field, and the Action reads `args.Timeout` where it would
-otherwise look up a name. See [Typed arguments](/guides/typed-args).
-
-</Topic>
-
-<Topic icon="order" title="Runs hooks in a fixed order" subtitle="Before, Action and After">
-
-Every flag is parsed before the first hook runs, so a hook on the App sees the
-whole command line. See [Run order](/guides/run-order).
+Each flag can fall back to environment variables, a file, or a default
+value, and can validate its value before your command runs. See
+[Flags](/guides/flags).
 
 </Topic>
 
-<Topic icon="help" title="Writes help and completion" subtitle="Text for people, candidates for shells">
+<Topic icon="typed" title="Typed flag structs" subtitle="Bind flags directly to Go struct fields">
 
-Help comes from the names and usage you already wrote. Bash, zsh, fish and
-PowerShell can complete from the same tree. See [Help](/guides/help) and [Shell
-completion](/guides/completion).
+Bind each flag to a struct field with `Destination` so your command reads typed
+fields such as `args.Timeout` instead of looking flags up by string name. See
+[Typed arguments](/guides/typed-args).
+
+</Topic>
+
+<Topic icon="order" title="Fixed hook order" subtitle="Parse first, then Before, Action, and After">
+
+The package parses every flag along the command path before running the first
+hook, so an `App`-level `Before` hook can read parent flags typed after a
+subcommand. See [Run order](/guides/run-order).
+
+</Topic>
+
+<Topic icon="help" title="Generated help and completion" subtitle="Help text and completion for four shells">
+
+Help text is generated from the names, usage strings, and descriptions you
+define. Bash, zsh, fish, and PowerShell can complete your commands and flags. See [Help](/guides/help) and
+[Shell completion](/guides/completion).
 
 </Topic>
 

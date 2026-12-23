@@ -1,17 +1,17 @@
 ---
 title: Commands
-description: Split a program into subcommands, each with its own flags and help.
+description: Organize a program into subcommands, each with its own flags and help.
 ---
 
-Put top-level commands in `App.Commands`. Each one is a `cli.Command` with a
-name, a usage line and an Action.
+Register top-level commands in `App.Commands`. Each `cli.Command` has a `Name`,
+a `Usage` summary, and an `Action` function.
 
 <Example of="notes" part="command" />
 
 <Example of="notes" part="app" />
 
-An Action receives a `*cli.Context`. It reads this command's flags and the
-flags of every parent by name.
+Each `Action` receives a `*cli.Context`, which reads flags defined on the
+current command as well as flags defined on any parent command.
 
 <Example of="notes" part="add" />
 
@@ -19,20 +19,21 @@ flags of every parent by name.
 
 ## Subcommands
 
-A command can hold more commands in `Subcommands`. Each name in `Aliases` runs
-the same command as its full name does.
+Nest commands to any depth by setting `Subcommands` on a `Command`. Any entry
+in `Aliases` invokes the same command as `Name`.
 
 <Example of="notes" part="tree" />
 
 <Session of="notes" part="tree" />
 
-Two commands under one parent cannot share a name or an alias. The run returns
-an error that names the duplicate.
+Sibling commands under the same parent cannot share a name or an alias. If they
+do, `Run` returns an error reporting the duplicate.
 
 ## Categories
 
-Commands with the same `Category` are listed together in help, after the
-commands that have none. `Hidden` leaves one out.
+Commands that share a `Category` are grouped under that heading in help output,
+sorted alphabetically by category name after uncategorized commands. Set
+`Hidden: true` to omit a command from help and shell completion.
 
 <Example of="notes" part="category" />
 
@@ -40,13 +41,13 @@ commands that have none. `Hidden` leaves one out.
 
 ## Suggestions
 
-With `Suggest: true` on the App, the error for an unknown command or flag names
-the closest one that exists.
+Set `Suggest: true` on the `App` to include the closest matching flag or
+command in error messages for unknown flags and unknown commands.
 
 <Session of="notes" part="suggest" />
 
-## A default command
+## Default command
 
-Set `App.DefaultCommand` to the name of the command to run when the user names
-none. Without it, the App runs its own `Action`, and an App without an Action
-prints help.
+Set `App.DefaultCommand` to the name of the command to run when the user does
+not specify a subcommand. Without `DefaultCommand`, the `App` runs its own
+`Action`. If that is nil too, it prints help.

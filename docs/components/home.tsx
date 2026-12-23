@@ -19,11 +19,12 @@ export function Hero() {
     <section className="hero not-prose" aria-labelledby="home-title">
       <div>
         <h1 id="home-title">
-          <span>Command lines in Go.</span> <em>Flags where you type them.</em>
+          <span>Go command-line apps.</span>{' '}
+          <em>Flags work after arguments.</em>
         </h1>
         <p>
-          Describe a program as an App and a tree of Commands. The package
-          parses the arguments, writes the help and calls your function.
+          Define an App and a tree of Commands. The package parses flags and
+          arguments, generates help text, and calls your command handler.
         </p>
         <Link href="/start/first-app" className="primary-action">
           Write your first app
@@ -87,8 +88,8 @@ export function Foot() {
       <span className="foot-name">cli</span>
       <div>
         <p>
-          Aperture Robotics maintains this fork of urfave/cli v2 for its own
-          tools, Spacewave among them. It keeps the MIT license.
+          Aperture Robotics maintains this MIT-licensed fork of urfave/cli v2
+          for its own tools, including Spacewave.
         </p>
         <p className="foot-links">
           <a href={repositoryUrl}>GitHub</a>

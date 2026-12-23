@@ -41,12 +41,14 @@ func NewContext(app *App, set *flag.FlagSet, parentCtx *Context) *Context {
 	return c
 }
 
-// NumFlags returns the number of flags set.
+// NumFlags returns the number of flags set on this command's own flag set from
+// the command line or Context.Set.
 func (cCtx *Context) NumFlags() int {
 	return cCtx.flagSet.NFlag()
 }
 
-// Set sets a context flag to a value.
+// Set assigns value to the named flag on this command or the nearest ancestor
+// that defines it, returning an error if the flag does not exist.
 func (cCtx *Context) Set(name, value string) error {
 	if fs := cCtx.lookupFlagSet(name); fs != nil {
 		return fs.Set(name, value)
@@ -55,8 +57,8 @@ func (cCtx *Context) Set(name, value string) error {
 	return fmt.Errorf("no such flag -%s", name)
 }
 
-// IsSet reports whether the command line, the environment or a file set the
-// flag. A default does not count.
+// IsSet reports whether the named flag was set on the command line, through an
+// environment variable, or from a file. Default values return false.
 func (cCtx *Context) IsSet(name string) bool {
 
 	if fs := cCtx.lookupFlagSet(name); fs != nil {
@@ -97,7 +99,8 @@ func (cCtx *Context) IsSet(name string) bool {
 	return false
 }
 
-// LocalFlagNames returns the names of the flags set on this command.
+// LocalFlagNames returns the names of all flags set on this command, including
+// aliases and flags set via environment or file.
 func (cCtx *Context) LocalFlagNames() []string {
 	var names []string
 	cCtx.flagSet.Visit(makeFlagNameVisitor(&names))
@@ -124,8 +127,8 @@ func (cCtx *Context) LocalFlagNames() []string {
 	return unames
 }
 
-// FlagNames returns the names of the flags set on this command and on every
-// parent.
+// FlagNames returns the names of all flags set on this command and its
+// ancestors, including aliases and flags set via environment or file.
 func (cCtx *Context) FlagNames() []string {
 	var names []string
 	for _, pCtx := range cCtx.Lineage() {
@@ -134,8 +137,7 @@ func (cCtx *Context) FlagNames() []string {
 	return names
 }
 
-// Lineage returns this context and all of its ancestor contexts, from child to
-// parent.
+// Lineage returns this context followed by each parent context up to the root.
 func (cCtx *Context) Lineage() []*Context {
 	var lineage []*Context
 
@@ -146,7 +148,8 @@ func (cCtx *Context) Lineage() []*Context {
 	return lineage
 }
 
-// Count returns how many times the flag was given.
+// Count returns how many times a countable flag such as BoolFlag was passed on
+// the command line, or 0 if the flag is unset or not countable.
 func (cCtx *Context) Count(name string) int {
 	if fs := cCtx.lookupFlagSet(name); fs != nil {
 		if cf, ok := fs.Lookup(name).Value.(Countable); ok {
@@ -156,7 +159,8 @@ func (cCtx *Context) Count(name string) int {
 	return 0
 }
 
-// Value returns the value of the named flag, or nil if it is not defined.
+// Value returns the parsed value of the named flag, or nil if that flag is not
+// defined on this command or its ancestors.
 func (cCtx *Context) Value(name string) any {
 	if fs := cCtx.lookupFlagSet(name); fs != nil {
 		return fs.Lookup(name).Value.(flag.Getter).Get()
@@ -164,13 +168,13 @@ func (cCtx *Context) Value(name string) any {
 	return nil
 }
 
-// Args returns the arguments left after parsing flags.
+// Args returns the positional arguments left after parsing flags.
 func (cCtx *Context) Args() Args {
 	ret := args(cCtx.flagSet.Args())
 	return &ret
 }
 
-// NArg returns the number of arguments.
+// NArg returns the number of positional arguments.
 func (cCtx *Context) NArg() int {
 	return cCtx.Args().Len()
 }

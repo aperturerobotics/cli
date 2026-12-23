@@ -8,61 +8,75 @@ import (
 	"strings"
 )
 
-// Command is a subcommand for a cli.App.
+// Command defines a subcommand in an App's command tree.
 type Command struct {
-	// Name is the name of the command.
+	// Name is the primary name used to invoke the command.
 	Name string
-	// Aliases are other names for the command.
+	// Aliases lists alternate names that invoke the command.
 	Aliases []string
-	// Usage is a short description of the usage of this command.
+	// Usage is the one-line summary shown next to the command in help output.
 	Usage string
-	// UsageText is custom text for the USAGE section of help.
+	// UsageText replaces the generated USAGE section in the command's help
+	// output.
 	UsageText string
-	// Description is a longer explanation of how the command works.
+	// Description is a detailed explanation printed in the DESCRIPTION section
+	// of the command's help output.
 	Description string
-	// Args reports whether this command supports arguments.
+	// Args appends "[arguments...]" to the default USAGE line in help output
+	// when ArgsUsage is empty. It does not affect argument parsing.
 	Args bool
-	// ArgsUsage is a short description of the arguments of this command.
+	// ArgsUsage describes positional arguments in the USAGE line of the
+	// command's help output.
 	ArgsUsage string
-	// Category is the category the command is part of.
+	// Category groups the command under a shared heading in its parent's help
+	// output.
 	Category string
-	// BashComplete is called when checking for bash command completions.
+	// BashComplete prints custom shell completion candidates for this command
+	// when EnableBashCompletion is true. It defaults to completing subcommands
+	// and flags.
 	BashComplete BashCompleteFunc
 	// Before runs after every flag on the path to the selected command is
-	// parsed, and before the Before of any subcommand. A non-nil error stops
-	// the run before any subcommand hook or Action.
+	// parsed, and before any subcommand Before hook. Returning a non-nil error
+	// skips deeper hooks and the Action.
 	Before BeforeFunc
-	// After runs after the selected command and every subcommand After hook
-	// finish. It runs even when the Action panics.
+	// After runs after the selected command's Action and every subcommand
+	// After hook finish. It runs even if a hook returns an error or the Action
+	// panics.
 	After AfterFunc
-	// Action is called when this command is invoked.
+	// Action runs when this command is selected. If nil, the command prints
+	// help output.
 	Action ActionFunc
-	// OnUsageError is called when a usage error occurs.
+	// OnUsageError handles flag parsing errors for this command before the
+	// default usage message and help output are printed.
 	OnUsageError OnUsageErrorFunc
-	// Subcommands are the child commands.
+	// Subcommands lists the child commands nested under this command.
 	Subcommands []*Command
-	// Flags are the flags to parse.
+	// Flags lists the flags parsed for this command.
 	Flags          []Flag
 	flagCategories FlagCategories
-	// SkipFlagParsing treats all flags as normal arguments.
+	// SkipFlagParsing disables command-line flag parsing for this command and
+	// treats every argument after the command name as positional.
 	SkipFlagParsing bool
-	// HideHelp hides the built-in help command and help flag.
+	// HideHelp disables both the built-in help subcommand and the --help/-h
+	// flag on this command.
 	HideHelp bool
-	// HideHelpCommand hides the built-in help command but keeps the help
-	// flag. It is ignored when HideHelp is set.
+	// HideHelpCommand removes the built-in help subcommand while keeping the
+	// help flag on this command. It is ignored when HideHelp is true.
 	HideHelpCommand bool
-	// Hidden hides this command from help and completion.
+	// Hidden omits this command from help output and shell completion.
 	Hidden bool
-	// UseShortOptionHandling lets the user combine several single-character
-	// bool flags into one, as in "foobar -ov" for "foobar -o -v".
+	// UseShortOptionHandling splits combined single-letter flags such as -ov
+	// into -o -v for this command. Only the last flag in a group can take a
+	// value.
 	UseShortOptionHandling bool
 
-	// HelpName is the full name of the command for help. It defaults to the
-	// full command name, including parent commands.
+	// HelpName is the full command name printed in help output. It defaults to
+	// the parent help name followed by Name.
 	HelpName        string
 	commandNamePath []string
 
-	// CustomHelpTemplate is the text/template for the command help topic.
+	// CustomHelpTemplate overrides CommandHelpTemplate or
+	// SubcommandHelpTemplate for this command.
 	CustomHelpTemplate string
 
 	// categories contains the categorized commands, populated on app startup.

@@ -7,11 +7,12 @@ import (
 	"strings"
 )
 
-// OsExiter is the function used when the app exits. If not set defaults to os.Exit.
+// OsExiter terminates the process with the given exit code. It defaults to
+// os.Exit.
 var OsExiter = os.Exit
 
-// ErrWriter is used to write errors to the user. This can be anything
-// implementing the io.Writer interface and defaults to os.Stderr.
+// ErrWriter receives error output written by HandleExitCoder and template
+// error debugging. It defaults to os.Stderr.
 var ErrWriter io.Writer = os.Stderr
 
 // MultiError is an error that wraps multiple errors.
@@ -93,13 +94,12 @@ func NewExitError(message any, exitCode int) ExitCoder {
 	return Exit(message, exitCode)
 }
 
-// Exit wraps a message and exit code into an error, which by default is
-// handled with a call to os.Exit during default error handling.
+// Exit wraps a message and exit code in an ExitCoder. By default,
+// HandleExitCoder prints the message to ErrWriter and calls OsExiter with
+// exitCode.
 //
-// This is the simplest way to trigger a non-zero exit code for an App without
-// having to call os.Exit manually. During testing, this behavior can be avoided
-// by overriding the ExitErrHandler function on an App or the package-global
-// OsExiter function.
+// In tests, set App.ExitErrHandler or override OsExiter to prevent the test
+// process from exiting.
 func Exit(message any, exitCode int) ExitCoder {
 	var err error
 
@@ -130,14 +130,11 @@ func (ee *exitError) Unwrap() error {
 	return ee.err
 }
 
-// HandleExitCoder handles errors implementing ExitCoder by printing their
-// message and calling OsExiter with the given exit code.
+// HandleExitCoder prints an ExitCoder error to ErrWriter and calls OsExiter
+// with its exit code. For a MultiError, it prints each error and exits with
+// the last ExitCode found, or 1 if none has a code.
 //
-// If the given error instead implements MultiError, each error will be checked
-// for the ExitCoder interface, and OsExiter will be called with the last exit
-// code found, or exit code 1 if no ExitCoder is found.
-//
-// This function is the default error-handling behavior for an App.
+// This is the default ExitErrHandler for an App.
 func HandleExitCoder(err error) {
 	if err == nil {
 		return

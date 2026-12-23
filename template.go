@@ -28,9 +28,8 @@ VERSION:
 
 var copyrightTemplate = `{{wrap .Copyright 3}}`
 
-// AppHelpTemplate is the text template for the Default help topic.
-// cli.go uses text/template to render templates. You can
-// render custom help text by setting this variable.
+// AppHelpTemplate is the default text/template used to render application
+// help.
 var AppHelpTemplate = `NAME:
    {{template "helpNameTemplate" .}}
 
@@ -56,9 +55,8 @@ COPYRIGHT:
    {{template "copyrightTemplate" .}}{{end}}
 `
 
-// CommandHelpTemplate is the text template for the command help topic.
-// cli.go uses text/template to render templates. You can
-// render custom help text by setting this variable.
+// CommandHelpTemplate is the default text/template used to render help for a
+// command without subcommands.
 var CommandHelpTemplate = `NAME:
    {{template "helpNameTemplate" .}}
 
@@ -76,9 +74,8 @@ OPTIONS:{{template "visibleFlagCategoryTemplate" .}}{{else if .VisibleFlags}}
 OPTIONS:{{template "visibleFlagTemplate" .}}{{end}}
 `
 
-// SubcommandHelpTemplate is the text template for the subcommand help topic.
-// cli.go uses text/template to render templates. You can
-// render custom help text by setting this variable.
+// SubcommandHelpTemplate is the default text/template used to render help for
+// a command that has subcommands.
 var SubcommandHelpTemplate = `NAME:
    {{template "helpNameTemplate" .}}
 

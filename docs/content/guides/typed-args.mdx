@@ -1,24 +1,27 @@
 ---
 title: Typed arguments
-description: Bind a command's flags to a struct, so its code reads fields.
+description: Bind command flags to Go struct fields with Destination.
 ---
 
-`c.String("output")` returns an empty string when the name is misspelled, and
-the compiler cannot tell you. Setting `Destination` on a flag makes the parser
-write the value to a variable, so the name appears once.
+`c.String("output")` returns an empty string if you misspell the flag name, and
+the compiler cannot catch the typo. Set `Destination` on a flag to have the
+parser write the value to a Go variable. The name then appears only in the flag
+definition.
 
-Programs at Aperture Robotics group those variables in one struct per command.
-`BuildFlags` returns the flags, and `Run` is the Action.
+At Aperture Robotics, we group a command's flag variables into one struct per
+command, with a `BuildFlags` method that returns the bound flags and a `Run`
+method used as the command's `Action`.
 
 <Example of="web" part="record" />
 
-A constructor joins the two. Call it once for each App, because the flags point
-into the struct it creates.
+A constructor creates the struct and returns a `cli.Command` that uses it. Call
+it once per `App`, because the flags hold pointers into that struct.
 
 <Example of="web" part="command" />
 
 <Session of="web" />
 
-`Value` on the flag still sets the default, and `EnvVars` and `FilePath` still
-apply. Two commands that share flags can share a struct: append the result of
-its `BuildFlags` to each command's own.
+Defaults from `Value`, environment variables from `EnvVars`, and files from
+`FilePath` all work the same way when `Destination` is set. When two commands
+share a group of flags, they can share an args struct by appending its
+`BuildFlags()` slice to each command's `Flags`.

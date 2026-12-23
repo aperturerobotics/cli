@@ -2,14 +2,14 @@
 export const siteName = 'cli'
 
 /** homeTitle is the home page title shown in search results and browser tabs. */
-export const homeTitle = 'cli: command lines in Go'
+export const homeTitle = 'cli | Command-line apps in Go'
 
 /** siteUrl is the canonical origin where the documentation is served. */
 export const siteUrl = 'https://cli.aperture.app'
 
 /** siteDescription is the one-line summary search engines show. */
 export const siteDescription =
-  'A Go package for command line programs. Flags work wherever the user types them.'
+  'Build command-line programs in Go with subcommands, generated help, and flags that work after arguments or subcommands.'
 
 /** repositoryUrl is the repository's page on GitHub. */
 export const repositoryUrl = 'https://github.com/aperturerobotics/cli'

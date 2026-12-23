@@ -1,63 +1,68 @@
 ---
 title: Flags
-description: Define a flag, choose where its value comes from, and reject bad ones.
+description: Define flags, configure value sources, mark required flags, and validate values.
 ---
 
-A flag is a struct in the `Flags` of an App or a Command. Its type decides what
-text it accepts. `StringFlag`, `IntFlag` and `BoolFlag` cover most uses. [More
-flag types](/guides/flag-types) shows lists, dates, counters and your own.
+Define flags in the `Flags` slice of an `App` or `Command`. `StringFlag`,
+`IntFlag`, and `BoolFlag` handle common cases. See
+[More flag types](/guides/flag-types) for slices, timestamps, durations,
+counters, and custom types.
 
 <Example of="serve" part="flags" />
 
 <Session of="serve" part="help" />
 
-A name of one letter takes one dash and a longer name takes two in help. The
-parser accepts either form. A word in backquotes in `Usage`, such as `DIR`,
-names the value.
+In help output, single-letter names display with one dash (`-r`) and longer
+names display with two (`--root`), while the parser accepts either form on the
+command line. Wrapping a word in backquotes inside `Usage`, such as `` `DIR` ``,
+sets the value placeholder shown in help.
 
 ## Where a value comes from
 
-The first source that has a value wins:
+Each flag checks sources in this order and uses the first one present:
 
 1. The command line.
-2. The first variable in `EnvVars` that is set.
-3. The file at `FilePath`.
-4. `Value`, the default.
+2. The first environment variable in `EnvVars` that is set.
+3. The file at `FilePath`, or the first readable file if `FilePath` contains
+   comma-separated paths.
+4. The `Value` field as the default.
 
 <Session of="serve" part="sources" />
 
-The package uses the whole file, including a newline at the end.
-`c.IsSet("token")` reports true for the first three sources and false for the
-default.
+The package reads file contents verbatim, including any trailing newline.
+`c.IsSet("token")` returns true when a value comes from the command line, an
+environment variable, or a file, and false when only the default applies.
 
 ## Required flags
 
-A run without a `Required` flag prints help and returns an error. A value from
-the environment or a file satisfies it.
+If a flag has `Required: true` and is unset, the package prints help and
+returns an error. A value from `EnvVars` or `FilePath` satisfies the
+requirement.
 
 <Session of="serve" part="required" />
 
 ## Check a value
 
-`Action` on a flag runs after parsing, and only when the flag is set. Return an
-error to stop the run before the command's Action.
+A flag's `Action` runs after parsing, only if the flag was set. Returning an
+error stops the run before the command's `Action` executes.
 
 <Example of="serve" part="action" />
 
 <Session of="serve" part="action" />
 
-`DefaultText` changes the default that help prints, which is useful when the
-real one is chosen at run time.
+Set `DefaultText` to override the default shown in help, for example when the
+real default is computed at run time.
 
-## Flags on a parent
+## Parent flags
 
-A command can read the flags of its parents by name, and the user can type them
-before or after the subcommand. When both define the same name, the word after
-the subcommand sets the subcommand's flag.
+A subcommand can read flags defined on any parent command by name, and users
+can pass parent flags before or after the subcommand. If both a parent and a
+subcommand define a flag with the same name, passing it after the subcommand
+sets the subcommand's flag.
 
 <Session of="notes" part="orders" />
 
-## Two names for one flag
+## Aliases
 
-`Aliases` lists other names. Use one of them per run: `--root a -r b` is an
-error, because the two could disagree.
+`Aliases` lists alternate names for the same flag. A user can pass only one
+form in a single run. Passing both `--root a` and `-r b` returns an error.

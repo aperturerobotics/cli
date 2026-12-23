@@ -4,10 +4,10 @@ import Link from 'next/link'
 export default function NotFound() {
   return (
     <main id="nd-page" className="missing">
-      <h1>No page at this address</h1>
+      <h1>Page not found</h1>
       <p>
-        Search with the box in the navigation, or start from the{' '}
-        <Link href="/">front page</Link>.
+        This page does not exist. Use the search box in the navigation bar, or
+        go back to the <Link href="/">home page</Link>.
       </p>
     </main>
   )

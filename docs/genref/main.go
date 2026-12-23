@@ -60,30 +60,30 @@ var packageGroups = []group{
 // commonFields describes the fields that flag types share. The generated flag
 // structs carry no comments of their own.
 var commonFields = [][2]string{
-	{"Name", "Name is what the user types after `--`, or after `-` when it is one letter."},
-	{"Aliases", "Aliases are other names for the flag."},
-	{"Usage", "Usage is the help text. A word in backquotes names the value in help."},
-	{"Category", "Category is the heading the flag is listed under in help."},
-	{"Value", "Value is the default."},
-	{"DefaultText", "DefaultText replaces the default shown in help."},
-	{"Destination", "Destination points to a variable that receives the value."},
-	{"EnvVars", "EnvVars are environment variables to read when the flag is absent. The first one that is set wins."},
-	{"FilePath", "FilePath is a file to read when the flag and its variables are absent."},
-	{"Required", "Required makes a run without the flag fail."},
-	{"Hidden", "Hidden leaves the flag out of help."},
-	{"Action", "Action runs after parsing when the flag is set. It receives the value and can reject it."},
-	{"HasBeenSet", "HasBeenSet reports whether the environment or a file set the flag. The package writes it."},
+	{"Name", "Name is the primary flag name. Help displays it after `--`, or after `-` for a single letter, and the parser accepts either."},
+	{"Aliases", "Aliases lists alternate names for the flag."},
+	{"Usage", "Usage is the help description. Wrapping a word in backquotes sets the value placeholder in help."},
+	{"Category", "Category groups the flag under a shared heading in help output."},
+	{"Value", "Value sets the default value."},
+	{"DefaultText", "DefaultText overrides the default value text shown in help."},
+	{"Destination", "Destination points to a variable that receives the parsed value."},
+	{"EnvVars", "EnvVars lists environment variables checked when the flag is not passed on the command line. The first set variable wins."},
+	{"FilePath", "FilePath sets a file path, or comma-separated paths, read when neither the command line nor EnvVars sets the flag."},
+	{"Required", "Required causes Run to print help and return an error when the flag is unset."},
+	{"Hidden", "Hidden omits the flag from help output."},
+	{"Action", "Action runs after the defining command's Before hook when the flag is set, and stops the run if it returns an error."},
+	{"HasBeenSet", "HasBeenSet reports whether an environment variable or file set the flag. The package sets it during Apply."},
 }
 
 // extraFields describes the fields that only some flag types have.
 var extraFields = [][2]string{
-	{"Base", "Base is the number base to parse, such as 16. Zero reads the prefix of the text."},
-	{"Count", "Count points to an int that receives how many times the flag was given."},
-	{"DisableDefaultText", "DisableDefaultText leaves the default out of help."},
-	{"KeepSpace", "KeepSpace keeps the spaces around each value."},
-	{"Layout", "Layout is the `time.Parse` layout of the text. It is required."},
-	{"TakesFile", "TakesFile makes fish complete file names for the flag."},
-	{"Timezone", "Timezone is the zone of a time that names none. It defaults to UTC."},
+	{"Base", "Base sets the number base, such as 16, when parsing from EnvVars or FilePath. Zero infers the base from the string prefix. Command-line values always infer the base from the prefix."},
+	{"Count", "Count points to an int that records how many times the flag was passed on the command line."},
+	{"DisableDefaultText", "DisableDefaultText omits the default value from help output."},
+	{"KeepSpace", "KeepSpace preserves leading and trailing whitespace around each value."},
+	{"Layout", "Layout is the required `time.Parse` layout for parsing timestamp values."},
+	{"TakesFile", "TakesFile allows fish completion to suggest file names for this flag."},
+	{"Timezone", "Timezone sets the location used when a timestamp string omits a time zone. It defaults to UTC."},
 }
 
 func main() {
@@ -103,15 +103,15 @@ func run() error {
 		name, title, description string
 		body                     func(*strings.Builder) error
 	}{
-		{"app", "App", "Every field of cli.App, the root of a program.", func(b *strings.Builder) error {
+		{"app", "App", "Fields of cli.App, the root configuration of a program.", func(b *strings.Builder) error {
 			return g.fields(b, "App", appGroups)
 		}},
-		{"command", "Command", "Every field of cli.Command, one entry in the command tree.", func(b *strings.Builder) error {
+		{"command", "Command", "Fields of cli.Command, a node in the command tree.", func(b *strings.Builder) error {
 			return g.fields(b, "Command", commandGroups)
 		}},
-		{"flags", "Flag", "The flag types, how to read each one, and the fields they share.", g.flags},
-		{"context", "Context", "What an Action or hook can ask about the current run.", g.context},
-		{"package", "Package", "Package functions and the variables that change defaults for every App.", g.packageNames},
+		{"flags", "Flag", "Built-in flag types, their Context getters, and their fields.", g.flags},
+		{"context", "Context", "Methods on cli.Context and Args for reading arguments, flags, and parent contexts.", g.context},
+		{"package", "Package", "Package-level functions and global variables that affect every App in the process.", g.packageNames},
 	}
 	for _, page := range pages {
 		var b strings.Builder
@@ -187,7 +187,7 @@ func (g *generator) flags(b *strings.Builder) error {
 	}
 
 	// List each flag with its getter and the fields only it has.
-	b.WriteString("\n## Types\n\nEach type is a struct that you use by pointer, as in `&cli.StringFlag{Name: \"lang\"}`. Read the value in an Action through the getter of the same name.\n\n| Flag | Getter | Returns | Own fields |\n| --- | --- | --- | --- |\n")
+	b.WriteString("\n## Types\n\nPass each flag type as a pointer, such as `&cli.StringFlag{Name: \"lang\"}`. Read its value in an `Action` or hook with the matching getter on `*cli.Context`.\n\n| Flag | Getter | Returns | Extra fields |\n| --- | --- | --- | --- |\n")
 	for _, typ := range g.pkg.Types {
 		getter, ok := strings.CutSuffix(typ.Name, "Flag")
 		if !ok || getters[getter] == "" {
@@ -218,7 +218,7 @@ func (g *generator) flags(b *strings.Builder) error {
 	for _, field := range commonFields {
 		fmt.Fprintf(b, "| `%s` | %s |\n", field[0], strip(field[0], field[1]))
 	}
-	b.WriteString("\n## Fields of some types\n\n| Field | Meaning |\n| --- | --- |\n")
+	b.WriteString("\n## Type-specific fields\n\n| Field | Meaning |\n| --- | --- |\n")
 	for _, field := range extraFields {
 		fmt.Fprintf(b, "| `%s` | %s |\n", field[0], strip(field[0], field[1]))
 	}
@@ -231,7 +231,7 @@ func (g *generator) context(b *strings.Builder) error {
 	for _, fn := range g.typeNamed("Context").Methods {
 		rows[fn.Name] = row{fn.Name + g.signature(fn.Decl.Type), "", fn.Doc}
 	}
-	b.WriteString("\n`*cli.Context` embeds the `context.Context` given to `RunContext`, so you can pass it to any call that takes one. Its `App` and `Command` fields hold what is running. The [flag types](/reference/flags) page lists the getter for each flag.\n")
+	b.WriteString("\n`*cli.Context` embeds the `context.Context` passed to `RunContext`, so you can pass it to any function that accepts a standard context. Its `App` and `Command` fields point to the active application and command. See the [flag reference](/reference/flags) for flag getters.\n")
 	if err := tables(b, "Method", "", contextGroups, rows, false); err != nil {
 		return err
 	}
@@ -245,7 +245,7 @@ func (g *generator) context(b *strings.Builder) error {
 		names = append(names, name)
 		rows[name] = row{name + g.signature(method.Type.(*ast.FuncType)), "", method.Doc.Text()}
 	}
-	return tables(b, "Method", "", []group{{"The Args value", strings.Join(names, " ")}}, rows, true)
+	return tables(b, "Method", "", []group{{"Args methods", strings.Join(names, " ")}}, rows, true)
 }
 
 // packageNames writes package functions and variables.
@@ -268,7 +268,7 @@ func (g *generator) packageNames(b *strings.Builder) error {
 	for _, fn := range funcs {
 		rows[fn.Name] = row{fn.Name + g.signature(fn.Decl.Type), "", fn.Doc}
 	}
-	b.WriteString("\nThe variables apply to every App in the process. Set them before the first `Run`. [pkg.go.dev](https://pkg.go.dev/github.com/aperturerobotics/cli) lists every exported name.\n")
+	b.WriteString("\nPackage-level variables apply to every `App` in the process, so set them before calling `Run`. See [pkg.go.dev](https://pkg.go.dev/github.com/aperturerobotics/cli) for the complete exported API.\n")
 	return tables(b, "Name", "", packageGroups, rows, false)
 }
 

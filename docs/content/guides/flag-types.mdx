@@ -1,55 +1,59 @@
 ---
 title: More flag types
-description: Lists, dates, durations, counters and types of your own.
+description: Slice flags, timestamps, durations, counted flags, and custom flag types.
 ---
 
-This program uses one flag of each kind on this page. Each type has a getter of
-the same name on the Context.
+The example below defines one flag of each kind covered on this page. Every
+flag type has a matching getter method on `*cli.Context`.
 
 <Session of="report" />
 
 <Example of="report" part="read" />
 
-The [reference](/reference/flags) lists every type and field.
+See the [flag reference](/reference/flags) for every built-in flag type and its
+fields.
 
 ## Lists
 
-A slice flag collects a value each time it appears, and splits each one at
-commas.
+A slice flag appends values each time the flag appears and splits each argument
+on commas by default.
 
 <Example of="report" part="slice" />
 
-Set `SliceFlagSeparator` on the App to split at something else, or
-`DisableSliceFlagSeparator` to keep each value whole. There are slice flags for
-strings, integers and floats.
+Set `SliceFlagSeparator` on the `App` to split on another delimiter, or set
+`DisableSliceFlagSeparator: true` to keep each argument whole. The package
+provides slice flags for `string`, `int`, `int64`, `uint`, `uint64`, and
+`float64`.
 
 ## Dates and times
 
-`TimestampFlag` needs a `Layout` in the form that Go's
-[time.Parse](https://pkg.go.dev/time#Parse) takes. `Timezone` applies when the
-text names no zone, and it defaults to UTC.
+`TimestampFlag` requires a `Layout` string in Go's
+[time.Parse](https://pkg.go.dev/time#Parse) format. When an input value omits a
+time zone, `Timezone` sets the location to use, defaulting to UTC.
 
 <Example of="report" part="timestamp" />
 
-`DurationFlag` accepts text such as `15m` or `1h30m`.
+`DurationFlag` parses Go duration strings such as `15m` or `1h30m` with
+`time.ParseDuration`.
 
 <Example of="report" part="duration" />
 
 ## Count
 
-`Count` on a `BoolFlag` points to an int that counts how many times the flag was
-given.
+Setting `Count` on a `BoolFlag` stores how many times the flag appeared on the
+command line into an `*int`. You can also read that count with `c.Count`.
 
 <Example of="report" part="count" />
 
-To accept `-vvv` for `-v -v -v`, set `UseShortOptionHandling` on the App or the
-Command. It also joins different letters, so `-xvf` means `-x -v -f`. Only
-the last letter in the group can take a value of its own.
+Set `UseShortOptionHandling: true` on the `App` or `Command` to allow combined
+short flags, such as `-vvv` for `-v -v -v` or `-xvf` for `-x -v -f`. Only the
+last flag in a combined group can take a value argument.
 
-## Your own type
+## Custom flag types
 
-`GenericFlag` takes any pointer with `Set(string) error` and `String() string`
-methods. `Set` can refuse the text, and the user sees its error.
+`GenericFlag` accepts any pointer implementing `cli.Generic`, which requires
+`Set(string) error` and `String() string`. If `Set` returns an error, flag
+parsing stops and shows that error to the user.
 
 <Example of="report" part="generic" />
 

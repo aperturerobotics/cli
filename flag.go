@@ -33,7 +33,8 @@ var BashCompletionFlag Flag = &BoolFlag{
 	Hidden: true,
 }
 
-// VersionFlag prints the version for the application
+// VersionFlag defines the built-in --version and -v flag added to an App when
+// Version is non-empty and HideVersion is false.
 var VersionFlag Flag = &BoolFlag{
 	Name:               "version",
 	Aliases:            []string{"v"},
@@ -41,9 +42,9 @@ var VersionFlag Flag = &BoolFlag{
 	DisableDefaultText: true,
 }
 
-// HelpFlag prints the help for all commands and subcommands.
-// Set to nil to disable the flag.  The subcommand
-// will still be added unless HideHelp or HideHelpCommand is set to true.
+// HelpFlag defines the built-in --help and -h flag added to commands. Set it
+// to nil to disable the flag while leaving the help subcommand controlled by
+// HideHelp and HideHelpCommand.
 var HelpFlag Flag = &BoolFlag{
 	Name:               "help",
 	Aliases:            []string{"h"},
@@ -51,8 +52,8 @@ var HelpFlag Flag = &BoolFlag{
 	DisableDefaultText: true,
 }
 
-// FlagStringer converts a flag definition to a string. This is used by help
-// to display a flag.
+// FlagStringer formats a Flag for help output. Replace it to change how
+// built-in flags render in help.
 var FlagStringer FlagStringFunc = stringifyFlag
 
 // Serializer is used to circumvent the limitations of flag.FlagSet.Set
@@ -60,16 +61,18 @@ type Serializer interface {
 	Serialize() string
 }
 
-// FlagNamePrefixer converts a full flag name and its placeholder into the help
-// message flag prefix. This is used by the default FlagStringer.
+// FlagNamePrefixer formats flag names and an optional placeholder for help
+// output. The default FlagStringer calls its own helper directly, so custom
+// FlagStringer functions must invoke FlagNamePrefixer themselves.
 var FlagNamePrefixer FlagNamePrefixFunc = prefixedNames
 
-// FlagEnvHinter annotates flag help message with the environment variable
-// details. This is used by the default FlagStringer.
+// FlagEnvHinter appends environment variable hints to a flag's help line. The
+// default FlagStringer calls its own helper directly, so custom FlagStringer
+// functions must invoke FlagEnvHinter themselves.
 var FlagEnvHinter FlagEnvHintFunc = withEnvHint
 
-// FlagFileHinter annotates flag help message with the environment variable
-// details. This is used by the default FlagStringer.
+// FlagFileHinter appends a file path hint to a flag's help line. The default
+// FlagStringer does not call it.
 var FlagFileHinter FlagFileHintFunc = withFileHint
 
 // FlagsByName is a slice of Flag.

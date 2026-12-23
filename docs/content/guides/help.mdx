@@ -1,43 +1,46 @@
 ---
 title: Help and version
-description: Group flags in help, add text to it, and print a version.
+description: Group flags into categories, customize help templates, and print a version.
 ---
 
-Every App and Command answers `--help` and `-h`. An App also gets a `help`
-command, so `notes help add` and `notes add --help` both work. The text comes
-from the `Name`, `Usage`, `ArgsUsage` and `Description` fields.
+Every `App` and `Command` accepts `--help` and `-h`. An `App` also adds a
+built-in `help` subcommand, so both `notes help add` and `notes add --help`
+work. Help output is generated from `Name`, `Usage`, `ArgsUsage`, and
+`Description`.
 
 <Session of="search" part="help" />
 
-## Group the flags
+## Group flags into categories
 
-Flags with the same `Category` share a heading. Within a heading they are sorted
-by name.
+Flags that share a `Category` appear under that heading in help output, sorted
+alphabetically by their formatted flag text.
 
 <Example of="search" part="categories" />
 
-Without categories, flags appear in the order you list them. Call
-`sort.Sort(cli.FlagsByName(app.Flags))` before `Run` to sort them, or
-`cli.CommandsByName` for commands.
+When no flags have a `Category`, they appear in the order you defined them.
+Call `sort.Sort(cli.FlagsByName(app.Flags))` before `Run` to sort flags by
+name, or `cli.CommandsByName` to sort commands.
 
-## Change the text
+## Customize help output
 
-Help is printed from a `text/template`. Add to it or replace it before the first
-`Run`.
+The package renders help with Go's `text/template`. To change the output, append
+to a template or replace it before you call `Run`.
 
 <Example of="search" part="template" />
 
-`AppHelpTemplate`, `CommandHelpTemplate` and `SubcommandHelpTemplate` apply to
-every App in the process. To change one App or Command, set its
+`AppHelpTemplate`, `CommandHelpTemplate`, and `SubcommandHelpTemplate` apply to
+every `App` in the process. To change help for a single `App` or `Command`, set
 `CustomAppHelpTemplate` or `CustomHelpTemplate`.
 
-Set `HideHelpCommand` to drop the `help` command and keep the flag, as the
-program above does. `HideHelp` drops both.
+Set `HideHelpCommand: true` to remove the `help` subcommand while keeping
+`--help` and `-h`, as the example above does. Set `HideHelp: true` to remove
+both.
 
 ## Version
 
-An App with a `Version` answers `--version` and `-v`. Replace `cli.VersionFlag`
-to free the letter `v`, and `cli.VersionPrinter` to print more than the version.
+Setting `Version` on an `App` enables `--version` and `-v`. Replace
+`cli.VersionFlag` if you need `-v` for another flag, and replace
+`cli.VersionPrinter` to customize what is printed.
 
 <Example of="search" part="version" />
 

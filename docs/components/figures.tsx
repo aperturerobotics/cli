@@ -25,7 +25,9 @@ export function FlagPatch() {
       <svg
         viewBox="0 0 440 300"
         role="img"
-        aria-label="notes add “Buy milk” --tag home --book work. The add command receives the argument and --tag. The book flag, typed last, sets the field on the notes App."
+        aria-label={
+          'Diagram of notes add "Buy milk" --tag home --book work. The add command receives the argument "Buy milk" and --tag home, while --book work at the end of the line sets the book flag on the parent notes App.'
+        }
       >
         <text className="mono tl" x="0" y="22">
           <tspan className="tm">$ </tspan>notes add "Buy milk" --tag home --book
@@ -119,7 +121,7 @@ export function RunOrder() {
       <svg
         viewBox="0 0 420 304"
         role="img"
-        aria-label="Order of a run. Parse the deploy flags, then the push flags. Run Before for deploy, then push. Run the push Action. Run After for push, then deploy."
+        aria-label="Execution order for deploy push. First parse flags for deploy and then push, run Before for deploy and then push, run the push Action, and finally run After for push and then deploy."
       >
         <defs>
           <marker

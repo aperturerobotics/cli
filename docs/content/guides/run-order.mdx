@@ -1,17 +1,17 @@
 ---
 title: Run order
-description: When flags are parsed and hooks run, from the App to the command and back.
+description: The order in which flags are parsed and Before, Action, and After run.
 ---
 
-An App and each Command can have a `Before` and an `After` hook. `Before` is the
-place to open what the command needs, and `After` to close it. This figure
-follows `deploy push v2 --env production` through both.
+Both `App` and `Command` support `Before` and `After` hooks. Use `Before` to
+open resources a command needs, and `After` to clean them up. The diagram below
+traces `deploy push v2 --env production` through both levels.
 
 <RunOrder />
 
-The run parses the flags of every command on the path before it calls the first
-hook. The App's `Before` therefore sees `production`, although the user typed
-the flag after the subcommand.
+The package parses flags for every command along the path before calling the
+first `Before` hook. In the example below, `App.Before` reads `production` even
+though `--env production` comes after `push`.
 
 <Example of="deploy" part="app" />
 
@@ -19,22 +19,23 @@ the flag after the subcommand.
 
 ## When a hook fails
 
-An error from `Before` skips the hooks further down and the Action. `After`
-still runs for each command whose `Before` was called, including the one that
-failed, so it must cope with work that never started.
+If a `Before` hook returns an error, the package skips deeper hooks and the
+`Action`. Every `After` hook along the path up to and including the command
+whose `Before` failed still runs, in reverse order. An `After` hook must
+therefore handle resources that `Before` never opened.
 
 <Session of="deploy" part="fail" />
 
-`After` also runs when the Action panics. If the Action and an `After` both
-return an error, the run returns a `cli.MultiError` that holds both.
+`After` hooks also run if the `Action` panics. When both the `Action` and an
+`After` hook return errors, `Run` returns a `cli.MultiError` containing both.
 
 ## Flag actions
 
-The `Action` of a [flag](/guides/flags#check-a-value) runs right after the
+A [flag's `Action`](/guides/flags#check-a-value) runs right after the
 `Before` hook of the command that defines it.
 
 ## Cancel a run
 
-Start the App with `RunContext` in place of `Run` to pass in a
-`context.Context`. The `*cli.Context` that each hook and Action receives embeds
-it, so a command can watch `c.Done()` and stop when the caller cancels.
+Call `App.RunContext` instead of `App.Run` to pass a `context.Context`. Because
+`*cli.Context` embeds that context, hooks and actions can pass `c` to
+context-aware APIs or check `c.Done()` for cancellation.
