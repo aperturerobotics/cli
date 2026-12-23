@@ -1,0 +1,52 @@
+== hero
+$ notes add "Buy milk" --tag home --book work
+work: "Buy milk" tagged "home"
+== orders
+$ notes --book work add --tag home "Buy milk"
+work: "Buy milk" tagged "home"
+$ notes add "Buy milk" --tag home --book work
+work: "Buy milk" tagged "home"
+== tree
+$ notes books ls
+inbox
+work
+$ notes books rm work
+removed work
+== help
+$ notes --help
+NAME:
+   notes - keep notes in books
+
+USAGE:
+   notes [global options] command [command options]
+
+COMMANDS:
+   add      write a note
+   books    manage books
+   help, h  Shows a list of commands or help for one command
+   transfer:
+     import  read notes from a file
+     export  write notes to a file
+
+GLOBAL OPTIONS:
+   --book value  book to use (default: "inbox")
+   --help, -h    show help
+== subhelp
+$ notes help add
+NAME:
+   notes add - write a note
+
+USAGE:
+   notes add [command options] TEXT
+
+OPTIONS:
+   --tag value  label for the note
+   --help, -h   show help
+== suggest
+$ notes ad "Buy milk"
+No help topic for 'ad'. Did you mean "add"?
+[exit 3]
+$ notes add "Buy milk" --tga home 2>&1 | head -n 3
+Incorrect Usage: flag provided but not defined: -tga
+
+Did you mean "--tag"?

@@ -1,0 +1,34 @@
+== help
+$ search --help
+NAME:
+   search - find lines that match a pattern
+
+USAGE:
+   search [global options] PATTERN FILE...
+
+VERSION:
+   v1.4.0
+
+DESCRIPTION:
+   Search prints each line that matches PATTERN.
+   It reads standard input when no FILE is given.
+
+GLOBAL OPTIONS:
+   --help, -h     show help
+   --version, -V  print the version and revision (default: false)
+
+   Matching
+
+   --ignore-case, -i  match either case (default: false)
+   --word, -w         match whole words (default: false)
+
+   Output
+
+   --count, -c  print only a count (default: false)
+
+
+SUPPORT:
+   https://example.com/search
+== version
+$ search -V
+v1.4.0 (fafafaf)

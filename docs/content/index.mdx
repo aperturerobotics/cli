@@ -1,0 +1,68 @@
+---
+title: Overview
+description: A Go package for command line programs. Flags work wherever the user types them.
+full: true
+---
+
+<Hero />
+
+## A program and its commands
+
+This App keeps notes. It has one flag of its own and an `add` command with
+another. The session shows two ways to type the same thing.
+
+<Pair>
+
+<Example of="notes" part="app" />
+
+<Example of="notes" part="command" />
+
+<Example of="notes" part="add" />
+
+<Session of="notes" part="orders" />
+
+</Pair>
+
+## What the package does
+
+<Topics>
+
+<Topic icon="commands" title="Builds the command tree" subtitle="Subcommands, aliases and categories">
+
+A Command holds more Commands, to any depth. Each has its own flags, help and
+hooks. See [Commands](/guides/commands).
+
+</Topic>
+
+<Topic icon="flags" title="Finds a value for every flag" subtitle="Command line, environment, file, then default">
+
+A flag can name environment variables and a file to fall back to, and it can
+reject a value before your code runs. See [Flags](/guides/flags).
+
+</Topic>
+
+<Topic icon="typed" title="Fills in a struct" subtitle="Flags bound to typed fields">
+
+Bind each flag to a field, and the Action reads `args.Timeout` where it would
+otherwise look up a name. See [Typed arguments](/guides/typed-args).
+
+</Topic>
+
+<Topic icon="order" title="Runs hooks in a fixed order" subtitle="Before, Action and After">
+
+Every flag is parsed before the first hook runs, so a hook on the App sees the
+whole command line. See [Run order](/guides/run-order).
+
+</Topic>
+
+<Topic icon="help" title="Writes help and completion" subtitle="Text for people, candidates for shells">
+
+Help comes from the names and usage you already wrote. Bash, zsh, fish and
+PowerShell can complete from the same tree. See [Help](/guides/help) and [Shell
+completion](/guides/completion).
+
+</Topic>
+
+</Topics>
+
+<Foot />

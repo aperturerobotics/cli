@@ -1,0 +1,8 @@
+== exit
+$ check disk
+the disk is full
+[exit 3]
+== plain
+$ check server
+error: check server: the server is offline
+[exit 1]

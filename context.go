@@ -41,7 +41,7 @@ func NewContext(app *App, set *flag.FlagSet, parentCtx *Context) *Context {
 	return c
 }
 
-// NumFlags returns the number of flags set
+// NumFlags returns the number of flags set.
 func (cCtx *Context) NumFlags() int {
 	return cCtx.flagSet.NFlag()
 }
@@ -55,7 +55,8 @@ func (cCtx *Context) Set(name, value string) error {
 	return fmt.Errorf("no such flag -%s", name)
 }
 
-// IsSet determines if the flag was actually set
+// IsSet reports whether the command line, the environment or a file set the
+// flag. A default does not count.
 func (cCtx *Context) IsSet(name string) bool {
 
 	if fs := cCtx.lookupFlagSet(name); fs != nil {
@@ -96,7 +97,7 @@ func (cCtx *Context) IsSet(name string) bool {
 	return false
 }
 
-// LocalFlagNames returns a slice of flag names used in this context.
+// LocalFlagNames returns the names of the flags set on this command.
 func (cCtx *Context) LocalFlagNames() []string {
 	var names []string
 	cCtx.flagSet.Visit(makeFlagNameVisitor(&names))
@@ -123,8 +124,8 @@ func (cCtx *Context) LocalFlagNames() []string {
 	return unames
 }
 
-// FlagNames returns a slice of flag names used by the this context and all of
-// its parent contexts.
+// FlagNames returns the names of the flags set on this command and on every
+// parent.
 func (cCtx *Context) FlagNames() []string {
 	var names []string
 	for _, pCtx := range cCtx.Lineage() {
@@ -133,8 +134,8 @@ func (cCtx *Context) FlagNames() []string {
 	return names
 }
 
-// Lineage returns *this* context and all of its ancestor contexts in order from
-// child to parent
+// Lineage returns this context and all of its ancestor contexts, from child to
+// parent.
 func (cCtx *Context) Lineage() []*Context {
 	var lineage []*Context
 
@@ -145,7 +146,7 @@ func (cCtx *Context) Lineage() []*Context {
 	return lineage
 }
 
-// Count returns the num of occurrences of this flag
+// Count returns how many times the flag was given.
 func (cCtx *Context) Count(name string) int {
 	if fs := cCtx.lookupFlagSet(name); fs != nil {
 		if cf, ok := fs.Lookup(name).Value.(Countable); ok {
@@ -155,7 +156,7 @@ func (cCtx *Context) Count(name string) int {
 	return 0
 }
 
-// Value returns the value of the flag corresponding to `name`
+// Value returns the value of the named flag, or nil if it is not defined.
 func (cCtx *Context) Value(name string) any {
 	if fs := cCtx.lookupFlagSet(name); fs != nil {
 		return fs.Lookup(name).Value.(flag.Getter).Get()
@@ -163,13 +164,13 @@ func (cCtx *Context) Value(name string) any {
 	return nil
 }
 
-// Args returns the command line arguments associated with the context.
+// Args returns the arguments left after parsing flags.
 func (cCtx *Context) Args() Args {
 	ret := args(cCtx.flagSet.Args())
 	return &ret
 }
 
-// NArg returns the number of the command line arguments.
+// NArg returns the number of arguments.
 func (cCtx *Context) NArg() int {
 	return cCtx.Args().Len()
 }

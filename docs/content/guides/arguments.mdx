@@ -1,0 +1,38 @@
+---
+title: Arguments
+description: Read the words on the command line that are not flags.
+---
+
+`c.Args()` returns the arguments left after parsing, and `c.NArg()` counts them.
+The package does not check how many there are, so check in the Action.
+
+<Example of="copy" part="app" />
+
+<Session of="copy" />
+
+`ArgsUsage` is the text help prints after the command's name. It has no effect
+on parsing.
+
+| Call | Result |
+| --- | --- |
+| `c.Args().First()` | The first argument, or an empty string. |
+| `c.Args().Get(1)` | The second argument, or an empty string. |
+| `c.Args().Tail()` | Every argument after the first. |
+| `c.Args().Slice()` | A copy of all of them. |
+
+## Flags among the arguments
+
+A command without subcommands accepts flags before, between and after its
+arguments. In the first run above, `--force` comes last and still sets the flag.
+
+A command with subcommands stops at its first argument, because that argument
+names the subcommand. The subcommand then parses the rest of the line.
+
+## Arguments that start with a dash
+
+Everything after `--` is an argument. In the second run above, `-draft.txt` is a
+file name.
+
+If a command passes its whole line to another program, set `SkipFlagParsing` on
+it. The command then treats every word as an argument, and its own flags are
+never set.

@@ -1,0 +1,8 @@
+== run
+$ copy a.txt b.txt backup --force
+["a.txt" "b.txt"] to backup, force=true
+$ copy --force -- -draft.txt backup
+["-draft.txt"] to backup, force=true
+$ copy a.txt
+copy needs a file and a directory
+[exit 2]

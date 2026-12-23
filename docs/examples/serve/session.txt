@@ -1,0 +1,32 @@
+== help
+$ serve --help
+NAME:
+   serve - serve a directory over HTTP
+
+USAGE:
+   serve [global options] command [command options]
+
+COMMANDS:
+   help, h  Shows a list of commands or help for one command
+
+GLOBAL OPTIONS:
+   --root DIR, -r DIR  serve files from DIR
+   --token value       access token (default: "none") [$SERVE_TOKEN, $TOKEN]
+   --port value        port to listen on (default: random)
+   --help, -h          show help
+== sources
+$ cat token.txt
+from-file
+$ serve --root .
+root=. token=from-file
+$ TOKEN=from-env serve --root .
+root=. token=from-env
+$ TOKEN=from-env serve --root . --token typed
+root=. token=typed
+== required
+$ serve 2>&1 | tail -n 1
+Required flag "root" not set
+== action
+$ serve --root . --port 70000
+port 70000 is outside 1 to 65535
+[exit 1]

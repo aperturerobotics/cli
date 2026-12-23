@@ -1,0 +1,21 @@
+== run
+$ greet
+Hello, world!
+$ greet --name Ada
+Hello, Ada!
+$ GREET_NAME=everyone greet
+Hello, everyone!
+== help
+$ greet --help
+NAME:
+   greet - say hello to someone
+
+USAGE:
+   greet [global options] command [command options]
+
+COMMANDS:
+   help, h  Shows a list of commands or help for one command
+
+GLOBAL OPTIONS:
+   --name value, -n value  who to greet (default: "world") [$GREET_NAME]
+   --help, -h              show help

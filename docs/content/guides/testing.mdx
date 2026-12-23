@@ -1,0 +1,25 @@
+---
+title: Testing
+description: Run an App inside a Go test and check its output and errors.
+---
+
+Build the App in a function, so each test gets a new one. An App keeps state
+from a run, such as which flags were set.
+
+<Example of="double" part="app" />
+
+Write output to `c.App.Writer` instead of standard output. A test can then put a
+buffer there and call `Run` with the arguments, starting with the program's name.
+
+<Example of="double" file="main_test.go" part="output" />
+
+## Test an exit code
+
+`cli.Exit` ends the process, which would end the test. Set `ExitErrHandler` to a
+function that does nothing, and `Run` returns the error.
+
+<Example of="double" file="main_test.go" part="exit" />
+
+Different Apps can run at the same time, so tests that build their own can call
+`t.Parallel`. The [package variables](/reference/package) are shared by all of
+them.

@@ -1,0 +1,44 @@
+---
+title: Your first app
+description: Install the package, write a program with one flag, and run it.
+---
+
+## Install
+
+You need Go 1.25 or later. In your module, run:
+
+```sh
+go get github.com/aperturerobotics/cli@master
+```
+
+<Callout title="These pages describe master">
+  The latest release, v1.1.0, stops looking for flags at the first argument and
+  rejects a parent's flag after a subcommand. Leave out `@master` if you want
+  the release.
+</Callout>
+
+## Write the program
+
+Put this in `main.go`. The App has a name, one flag and an Action, which is the
+function to call after parsing.
+
+<Example of="greet" />
+
+## Run it
+
+Build it with `go build -o greet .` and add the directory to your `PATH`. The
+flag has three ways to get a value: the user types it, the environment sets it,
+or the default applies.
+
+<Session of="greet" />
+
+The package also answers `--help`. The text comes from the fields you set.
+
+<Session of="greet" part="help" />
+
+## Where to go next
+
+- [Commands](/guides/commands) splits a program into `git`-style subcommands.
+- [Flags](/guides/flags) covers defaults, required flags and checks.
+- [Typed arguments](/guides/typed-args) shows the layout to use once a command
+  has more than two or three flags.

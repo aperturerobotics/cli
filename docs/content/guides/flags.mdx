@@ -1,0 +1,63 @@
+---
+title: Flags
+description: Define a flag, choose where its value comes from, and reject bad ones.
+---
+
+A flag is a struct in the `Flags` of an App or a Command. Its type decides what
+text it accepts. `StringFlag`, `IntFlag` and `BoolFlag` cover most uses. [More
+flag types](/guides/flag-types) shows lists, dates, counters and your own.
+
+<Example of="serve" part="flags" />
+
+<Session of="serve" part="help" />
+
+A name of one letter takes one dash and a longer name takes two in help. The
+parser accepts either form. A word in backquotes in `Usage`, such as `DIR`,
+names the value.
+
+## Where a value comes from
+
+The first source that has a value wins:
+
+1. The command line.
+2. The first variable in `EnvVars` that is set.
+3. The file at `FilePath`.
+4. `Value`, the default.
+
+<Session of="serve" part="sources" />
+
+The package uses the whole file, including a newline at the end.
+`c.IsSet("token")` reports true for the first three sources and false for the
+default.
+
+## Required flags
+
+A run without a `Required` flag prints help and returns an error. A value from
+the environment or a file satisfies it.
+
+<Session of="serve" part="required" />
+
+## Check a value
+
+`Action` on a flag runs after parsing, and only when the flag is set. Return an
+error to stop the run before the command's Action.
+
+<Example of="serve" part="action" />
+
+<Session of="serve" part="action" />
+
+`DefaultText` changes the default that help prints, which is useful when the
+real one is chosen at run time.
+
+## Flags on a parent
+
+A command can read the flags of its parents by name, and the user can type them
+before or after the subcommand. When both define the same name, the word after
+the subcommand sets the subcommand's flag.
+
+<Session of="notes" part="orders" />
+
+## Two names for one flag
+
+`Aliases` lists other names. Use one of them per run: `--root a -r b` is an
+error, because the two could disagree.

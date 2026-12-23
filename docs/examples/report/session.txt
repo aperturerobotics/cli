@@ -1,0 +1,10 @@
+== run
+$ report --host a --host b,c --since 2026-01-31 --every 15m -vvv
+hosts: a b c
+since: 2026-01-31T00:00:00Z
+every: 15m0s
+level: info
+verbosity: 3
+== level
+$ report --level loud 2>&1 | head -n 1
+Incorrect Usage: invalid value "loud" for flag -level: not a known level

@@ -1,0 +1,44 @@
+---
+title: Help and version
+description: Group flags in help, add text to it, and print a version.
+---
+
+Every App and Command answers `--help` and `-h`. An App also gets a `help`
+command, so `notes help add` and `notes add --help` both work. The text comes
+from the `Name`, `Usage`, `ArgsUsage` and `Description` fields.
+
+<Session of="search" part="help" />
+
+## Group the flags
+
+Flags with the same `Category` share a heading. Within a heading they are sorted
+by name.
+
+<Example of="search" part="categories" />
+
+Without categories, flags appear in the order you list them. Call
+`sort.Sort(cli.FlagsByName(app.Flags))` before `Run` to sort them, or
+`cli.CommandsByName` for commands.
+
+## Change the text
+
+Help is printed from a `text/template`. Add to it or replace it before the first
+`Run`.
+
+<Example of="search" part="template" />
+
+`AppHelpTemplate`, `CommandHelpTemplate` and `SubcommandHelpTemplate` apply to
+every App in the process. To change one App or Command, set its
+`CustomAppHelpTemplate` or `CustomHelpTemplate`.
+
+Set `HideHelpCommand` to drop the `help` command and keep the flag, as the
+program above does. `HideHelp` drops both.
+
+## Version
+
+An App with a `Version` answers `--version` and `-v`. Replace `cli.VersionFlag`
+to free the letter `v`, and `cli.VersionPrinter` to print more than the version.
+
+<Example of="search" part="version" />
+
+<Session of="search" part="version" />

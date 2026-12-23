@@ -1,0 +1,17 @@
+== run
+$ tasks --generate-bash-completion
+add
+done
+fish
+help
+h
+$ tasks done --generate-bash-completion
+cook
+clean
+code
+== fish
+$ tasks fish | tail -n 4
+complete -c tasks -n '__fish_seen_subcommand_from help h' -f -l help -s h -d 'show help'
+complete -r -c tasks -n '__fish_seen_subcommand_from fish' -a 'help h' -d 'Shows a list of commands or help for one command'
+complete -c tasks -n '__fish_seen_subcommand_from help h' -f -l help -s h -d 'show help'
+complete -r -c tasks -n '__fish_tasks_no_subcommand' -a 'help h' -d 'Shows a list of commands or help for one command'

@@ -1,0 +1,14 @@
+== run
+$ deploy push v2 --env production
+open production
+check v2
+push v2
+clean up
+close production
+== fail
+$ deploy push
+open staging
+clean up
+close staging
+push needs a version
+[exit 1]

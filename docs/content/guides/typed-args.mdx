@@ -1,0 +1,24 @@
+---
+title: Typed arguments
+description: Bind a command's flags to a struct, so its code reads fields.
+---
+
+`c.String("output")` returns an empty string when the name is misspelled, and
+the compiler cannot tell you. Setting `Destination` on a flag makes the parser
+write the value to a variable, so the name appears once.
+
+Programs at Aperture Robotics group those variables in one struct per command.
+`BuildFlags` returns the flags, and `Run` is the Action.
+
+<Example of="web" part="record" />
+
+A constructor joins the two. Call it once for each App, because the flags point
+into the struct it creates.
+
+<Example of="web" part="command" />
+
+<Session of="web" />
+
+`Value` on the flag still sets the default, and `EnvVars` and `FilePath` still
+apply. Two commands that share flags can share a struct: append the result of
+its `BuildFlags` to each command's own.

@@ -26,99 +26,108 @@ var (
 	SuggestDidYouMeanTemplate string             = suggestDidYouMeanTemplate
 )
 
-// App is the main structure of a cli application. It is recommended that
-// an app be created with the cli.NewApp() function
+// App is a command line application: its flags, its commands and the hooks that
+// run around them. Set the fields and call Run.
 type App struct {
-	// The name of the program. Defaults to path.Base(os.Args[0])
+	// Name is the name of the program. It defaults to the base name of
+	// os.Args[0].
 	Name string
-	// Full name of command for help, defaults to Name
+	// HelpName is the full name of the program for help. It defaults to Name.
 	HelpName string
-	// Description of the program.
+	// Usage is a short description of the program.
 	Usage string
-	// Text to override the USAGE section of help
+	// UsageText is custom text for the USAGE section of help.
 	UsageText string
-	// Whether this command supports arguments
+	// Args reports whether the program supports arguments.
 	Args bool
-	// Description of the program argument format.
+	// ArgsUsage is a short description of the arguments of the program.
 	ArgsUsage string
-	// Version of the program
+	// Version is the version of the program. An empty version hides the
+	// version flag.
 	Version string
-	// Description of the program
+	// Description is a longer explanation of how the program works.
 	Description string
-	// DefaultCommand is the (optional) name of a command
-	// to run if no command names are passed as CLI arguments.
+	// DefaultCommand is the name of the command to run when the arguments
+	// name none.
 	DefaultCommand string
-	// List of commands to execute
+	// Commands are the top-level commands.
 	Commands []*Command
-	// List of flags to parse
+	// Flags are the flags to parse.
 	Flags []Flag
-	// Boolean to enable bash completion commands
+	// EnableBashCompletion answers the completion requests that the shell
+	// scripts in the autocomplete directory make.
 	EnableBashCompletion bool
-	// Boolean to hide built-in help command and help flag
+	// HideHelp hides the built-in help command and help flag.
 	HideHelp bool
-	// Boolean to hide built-in help command but keep help flag.
-	// Ignored if HideHelp is true.
+	// HideHelpCommand hides the built-in help command but keeps the help
+	// flag. It is ignored when HideHelp is set.
 	HideHelpCommand bool
-	// Boolean to hide built-in version flag and the VERSION section of help
+	// HideVersion hides the built-in version flag and the VERSION section of
+	// help.
 	HideVersion bool
 	// categories contains the categorized commands and is populated on app startup
 	categories CommandCategories
 	// flagCategories contains the categorized flags and is populated on app startup
 	flagCategories FlagCategories
-	// An action to execute when the shell completion flag is set
+	// BashComplete is called when checking for shell completions.
 	BashComplete BashCompleteFunc
-	// An action to execute before any subcommands are run, but after the context is ready
-	// If a non-nil error is returned, no subcommands are run
+	// Before runs after every flag on the path to the selected command is
+	// parsed, and before the Before of any command. A non-nil error stops the
+	// run before any command hook or Action.
 	Before BeforeFunc
-	// An action to execute after any subcommands are run, but after the subcommand has finished
-	// It is run even if Action() panics
+	// After runs after the selected command and every command After hook
+	// finish. It runs even when the Action panics.
 	After AfterFunc
-	// The action to execute when no subcommands are specified
+	// Action is called when the arguments select no command.
 	Action ActionFunc
-	// Execute this function if the proper command cannot be found
+	// CommandNotFound is called when help is requested for a command that
+	// does not exist, including when an unknown command reaches the default
+	// Action.
 	CommandNotFound CommandNotFoundFunc
-	// Execute this function if a usage error occurs
+	// OnUsageError is called when a usage error occurs.
 	OnUsageError OnUsageErrorFunc
-	// Execute this function when an invalid flag is accessed from the context
+	// InvalidFlagAccessHandler is called when the context is asked for a flag
+	// that is not defined.
 	InvalidFlagAccessHandler InvalidFlagAccessFunc
-	// Compilation date
+	// Compiled is the compilation date. It defaults to the modification time
+	// of the executable.
 	Compiled time.Time
-	// List of all authors who contributed
+	// Authors are the people who contributed to the program.
 	Authors []*Author
-	// Copyright of the binary if any
+	// Copyright is the copyright of the program, if any.
 	Copyright string
-	// Reader reader to write input to (useful for tests)
+	// Reader is the program's input. It defaults to os.Stdin.
 	Reader io.Reader
-	// Writer writer to write output to
+	// Writer is where help and other output is written. It defaults to
+	// os.Stdout.
 	Writer io.Writer
-	// ErrWriter writes error output
+	// ErrWriter is where the program writes errors. It defaults to os.Stderr.
 	ErrWriter io.Writer
-	// ExitErrHandler processes any error encountered while running an App before
-	// it is returned to the caller. If no function is provided, HandleExitCoder
-	// is used as the default behavior.
+	// ExitErrHandler processes an error returned by a hook or Action before
+	// Run returns it to the caller. It defaults to HandleExitCoder.
 	ExitErrHandler ExitErrHandlerFunc
-	// Other custom info
+	// Metadata holds the program's own values.
 	Metadata map[string]any
-	// Carries a function which returns app specific info.
+	// ExtraInfo returns more values for the help template to print.
 	ExtraInfo func() map[string]string
-	// CustomAppHelpTemplate the text template for app help topic.
-	// cli.go uses text/template to render templates. You can
-	// render custom help text by setting this variable.
+	// CustomAppHelpTemplate is the text/template for the app help topic. It
+	// defaults to AppHelpTemplate.
 	CustomAppHelpTemplate string
-	// SliceFlagSeparator is used to customize the separator for SliceFlag, the default is ","
+	// SliceFlagSeparator splits one slice flag argument into several values.
+	// It defaults to a comma.
 	SliceFlagSeparator string
-	// DisableSliceFlagSeparator is used to disable SliceFlagSeparator, the default is false
+	// DisableSliceFlagSeparator keeps each slice flag argument as one value.
 	DisableSliceFlagSeparator bool
-	// Boolean to enable short-option handling so user can combine several
-	// single-character bool arguments into one
-	// i.e. foobar -o -v -> foobar -ov
+	// UseShortOptionHandling lets the user combine several single-character
+	// bool flags into one, as in "foobar -ov" for "foobar -o -v".
 	UseShortOptionHandling bool
-	// Enable suggestions for commands and flags
+	// Suggest adds the closest known name to the error for an unknown command
+	// or flag.
 	Suggest bool
-	// Allows global flags set by libraries which use flag.XXXVar(...) directly
-	// to be parsed through this library
+	// AllowExtFlags also parses the global flags that libraries define through
+	// the standard flag package.
 	AllowExtFlags bool
-	// Treat all flags as normal arguments if true
+	// SkipFlagParsing treats all flags as normal arguments.
 	SkipFlagParsing bool
 
 	didSetup  bool

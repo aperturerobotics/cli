@@ -1,0 +1,54 @@
+---
+title: Coming from urfave/cli
+description: What this fork of urfave/cli v2 removes, and what it does differently.
+---
+
+The package keeps the names and types of urfave/cli v2, so most programs move by
+changing the import path.
+
+```diff
+- import "github.com/urfave/cli/v2"
++ import "github.com/aperturerobotics/cli"
+```
+
+## Removed
+
+- The `altsrc` package, which read flags from YAML, TOML and JSON files.
+- The generators for Markdown and man pages, `ToMarkdown` and `ToMan`.
+- Every use of the `reflect` package. A custom flag type must implement
+  `DocGenerationFlag` to appear in help. The standard library's
+  `text/template`, which prints help, still uses reflection.
+
+## Parsing
+
+urfave/cli v2 stops looking for flags at the first argument that is not one.
+This package reads flags in two more places, and both are on `master` but not
+yet in v1.1.0:
+
+- A command without subcommands accepts flags after its arguments, as in
+  `notes add "Buy milk" --tag home`.
+- A flag that only a parent defines can follow the subcommand, as in
+  `notes add --book work`. It sets the parent's flag.
+
+If a command passes its arguments on to another program, users now need `--`
+before them, or you can set `SkipFlagParsing`. See
+[Arguments](/guides/arguments#arguments-that-start-with-a-dash).
+
+## Hooks
+
+urfave/cli v2 runs the App's `Before` and then parses the subcommand's flags.
+Here every flag is parsed first, so a usage error stops the run before any hook.
+See [Run order](/guides/run-order).
+
+## Size
+
+Both rows are the same program with one string flag, built with Go 1.27.5 for
+darwin/arm64 with `-trimpath -ldflags="-s -w"`.
+
+| Package | Binary | Modules added |
+| --- | --- | --- |
+| aperturerobotics/cli | 3.77 MB | 1 besides itself |
+| urfave/cli v2.27.7 | 4.15 MB | 3 besides itself |
+
+The package also compiles with TinyGo. The same program built and ran with
+TinyGo 0.45.

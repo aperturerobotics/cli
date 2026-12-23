@@ -1,6 +1,6 @@
 # cli
 
-[![Run Tests](https://github.com/aperturerobotics/cli/actions/workflows/tests.yml/badge.svg?branch=main)](https://github.com/aperturerobotics/cli/actions/workflows/tests.yml)
+[![Run Tests](https://github.com/aperturerobotics/cli/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/aperturerobotics/cli/actions/workflows/tests.yml)
 [![Go Reference](https://pkg.go.dev/badge/github.com/aperturerobotics/cli.svg)](https://pkg.go.dev/github.com/aperturerobotics/cli)
 [![codecov](https://codecov.io/gh/aperturerobotics/cli/branch/main/graph/badge.svg)](https://codecov.io/gh/aperturerobotics/cli)
 
@@ -96,10 +96,15 @@ Running this provides basic command functionality, including help text generatio
 
 ## Documentation
 
-Full documentation and examples are available in the [`./docs`](./docs) directory and online at <https://cli.aperture.app>.
+The guides and reference are at <https://cli.aperture.app>.
 
-*   [Getting Started](./docs/getting-started.md)
-*   [Examples](./docs/examples/)
+*   [Your first app](https://cli.aperture.app/start/first-app)
+*   [Coming from urfave/cli](https://cli.aperture.app/start/from-urfave)
+*   [Reference](https://cli.aperture.app/reference/app)
+
+The site's source is in [`docs`](./docs). Every program on it is in
+[`docs/examples`](./docs/examples), and `go test ./examples/...` in `docs` runs
+them and checks the output the pages show.
 
 ## License
 

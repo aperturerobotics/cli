@@ -1,0 +1,40 @@
+---
+title: Run order
+description: When flags are parsed and hooks run, from the App to the command and back.
+---
+
+An App and each Command can have a `Before` and an `After` hook. `Before` is the
+place to open what the command needs, and `After` to close it. This figure
+follows `deploy push v2 --env production` through both.
+
+<RunOrder />
+
+The run parses the flags of every command on the path before it calls the first
+hook. The App's `Before` therefore sees `production`, although the user typed
+the flag after the subcommand.
+
+<Example of="deploy" part="app" />
+
+<Session of="deploy" />
+
+## When a hook fails
+
+An error from `Before` skips the hooks further down and the Action. `After`
+still runs for each command whose `Before` was called, including the one that
+failed, so it must cope with work that never started.
+
+<Session of="deploy" part="fail" />
+
+`After` also runs when the Action panics. If the Action and an `After` both
+return an error, the run returns a `cli.MultiError` that holds both.
+
+## Flag actions
+
+The `Action` of a [flag](/guides/flags#check-a-value) runs right after the
+`Before` hook of the command that defines it.
+
+## Cancel a run
+
+Start the App with `RunContext` in place of `Run` to pass in a
+`context.Context`. The `*cli.Context` that each hook and Action receives embeds
+it, so a command can watch `c.Done()` and stop when the caller cancels.

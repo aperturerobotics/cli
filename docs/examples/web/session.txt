@@ -1,0 +1,3 @@
+== run
+$ web fetch example.com -o page.html
+fetch example.com to page.html within 30s

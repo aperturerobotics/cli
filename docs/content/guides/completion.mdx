@@ -1,0 +1,58 @@
+---
+title: Shell completion
+description: Complete commands, flags and arguments in bash, zsh, fish and PowerShell.
+---
+
+Set `EnableBashCompletion` on the App. When the user presses Tab, a script in
+their shell runs the program with `--generate-bash-completion` as the last word,
+and the program prints the candidates. The setting covers zsh and PowerShell
+too.
+
+<Example of="tasks" part="app" />
+
+<Session of="tasks" />
+
+Commands and flags complete without more code. `BashComplete` on a command
+replaces its candidates, as `done` does here with the names of tasks.
+
+## Install the script
+
+The scripts are in the repository's
+[autocomplete](https://github.com/aperturerobotics/cli/tree/master/autocomplete)
+directory. Ship them with your program and tell users how to load the one for
+their shell.
+
+For **bash**, install the `bash-completion` package. Copy `bash_autocomplete`
+into `/etc/bash_completion.d/` under the program's name, or source it from
+`~/.bashrc`:
+
+```sh
+PROG=tasks source path/to/bash_autocomplete
+```
+
+For **zsh**, source its script from `~/.zshrc`:
+
+```sh
+PROG=tasks
+source path/to/zsh_autocomplete
+```
+
+For **PowerShell**, rename `powershell_autocomplete.ps1` to `tasks.ps1` and run
+it from your `$profile`:
+
+```powershell
+& path/to/tasks.ps1
+```
+
+## fish
+
+fish reads a script that describes the whole program. `App.ToFishCompletion`
+returns it, so a command can print it.
+
+<Example of="tasks" part="fish" />
+
+```sh
+tasks fish > ~/.config/fish/completions/tasks.fish
+```
+
+Generate the file again when the commands or flags change.

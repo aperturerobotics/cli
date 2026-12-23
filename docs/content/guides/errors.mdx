@@ -1,0 +1,38 @@
+---
+title: Errors and exit codes
+description: Return an error from an Action and choose the code the process exits with.
+---
+
+`Run` returns the error from your Action. The `main` function decides what to do
+with it.
+
+<Example of="check" part="main" />
+
+<Example of="check" part="plain" />
+
+<Session of="check" part="plain" />
+
+## Choose the exit code
+
+`cli.Exit` returns an error that carries a code. The package prints the message
+to standard error and ends the process with that code, so `Run` does not return.
+
+<Example of="check" part="exit" />
+
+<Session of="check" part="exit" />
+
+Any error with an `ExitCode() int` method works the same way. The package checks
+the error itself, not the errors it wraps, so wrapping one with `fmt.Errorf`
+hides its code.
+
+When a run returns several errors as a `cli.MultiError`, the package prints each
+one. It exits with the last code it finds, or 1.
+
+## Handle errors yourself
+
+Set `ExitErrHandler` on the App to replace that behavior. It receives each error
+from a hook or Action, and `nil` after an Action that succeeds. `Run` returns
+the same error once your handler is done with it.
+
+`OnUsageError` handles a line that does not parse. Without it, the package
+prints the problem and the command's help, and `Run` returns the error.

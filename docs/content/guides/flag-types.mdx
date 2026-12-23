@@ -1,0 +1,58 @@
+---
+title: More flag types
+description: Lists, dates, durations, counters and types of your own.
+---
+
+This program uses one flag of each kind on this page. Each type has a getter of
+the same name on the Context.
+
+<Session of="report" />
+
+<Example of="report" part="read" />
+
+The [reference](/reference/flags) lists every type and field.
+
+## Lists
+
+A slice flag collects a value each time it appears, and splits each one at
+commas.
+
+<Example of="report" part="slice" />
+
+Set `SliceFlagSeparator` on the App to split at something else, or
+`DisableSliceFlagSeparator` to keep each value whole. There are slice flags for
+strings, integers and floats.
+
+## Dates and times
+
+`TimestampFlag` needs a `Layout` in the form that Go's
+[time.Parse](https://pkg.go.dev/time#Parse) takes. `Timezone` applies when the
+text names no zone, and it defaults to UTC.
+
+<Example of="report" part="timestamp" />
+
+`DurationFlag` accepts text such as `15m` or `1h30m`.
+
+<Example of="report" part="duration" />
+
+## Count
+
+`Count` on a `BoolFlag` points to an int that counts how many times the flag was
+given.
+
+<Example of="report" part="count" />
+
+To accept `-vvv` for `-v -v -v`, set `UseShortOptionHandling` on the App or the
+Command. It also joins different letters, so `-xvf` means `-x -v -f`. Only
+the last letter in the group can take a value of its own.
+
+## Your own type
+
+`GenericFlag` takes any pointer with `Set(string) error` and `String() string`
+methods. `Set` can refuse the text, and the user sees its error.
+
+<Example of="report" part="generic" />
+
+<Example of="report" part="level" />
+
+<Session of="report" part="level" />

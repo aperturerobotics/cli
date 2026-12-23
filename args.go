@@ -1,18 +1,17 @@
 package cli
 
 type Args interface {
-	// Get returns the nth argument, or else a blank string
+	// Get returns the nth argument, counting from zero, or an empty string.
 	Get(n int) string
-	// First returns the first argument, or else a blank string
+	// First returns the first argument, or an empty string.
 	First() string
-	// Tail returns the rest of the arguments (not the first one)
-	// or else an empty string slice
+	// Tail returns every argument after the first.
 	Tail() []string
-	// Len returns the length of the wrapped slice
+	// Len returns the number of arguments.
 	Len() int
-	// Present checks if there are any arguments present
+	// Present reports whether there are any arguments.
 	Present() bool
-	// Slice returns a copy of the internal slice
+	// Slice returns a copy of the arguments.
 	Slice() []string
 }
 
