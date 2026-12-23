@@ -23,9 +23,8 @@ names, so most programs only need to change their import path.
 
 ## Flag parsing
 
-urfave/cli v2 stops looking for flags at the first non-flag argument. On
-`master`, though not yet in v1.1.0, this package accepts flags in two
-additional positions:
+urfave/cli v2 stops looking for flags at the first non-flag argument.
+Since v1.2.0, this package accepts flags in two more positions:
 
 - A command without subcommands accepts flags before, between, and after its
   positional arguments, such as `notes add "Buy milk" --tag home`.
@@ -39,9 +38,9 @@ command. See [Arguments](/guides/arguments#arguments-that-start-with-a-dash).
 ## Hooks
 
 urfave/cli v2 runs `App.Before` before parsing the selected subcommand's flags.
-On `master`, though not yet in v1.1.0, this package parses every flag along the
-command path first, so a flag parsing error stops execution before any hook
-runs. See [Run order](/guides/run-order).
+Since v1.2.0, this package parses every flag along the command path first, so a
+flag parsing error stops the run before any hook. See
+[Run order](/guides/run-order).
 
 ## Binary size
 
